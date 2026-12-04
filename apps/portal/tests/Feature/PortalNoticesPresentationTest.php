@@ -6,7 +6,6 @@ use App\Presentation\ClientSection;
 use App\Presentation\DemoNotice;
 use App\Presentation\DemoNoticeCatalog;
 use App\Presentation\NoticeCategory;
-use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
@@ -15,9 +14,7 @@ final class PortalNoticesPresentationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $database = $this->createMock(DatabaseManager::class);
-        $database->expects($this->never())->method('connection');
-        $this->app->instance('db', $database);
+        $this->forbidDatabaseConnections();
     }
 
     private function document(string $html): \DOMXPath

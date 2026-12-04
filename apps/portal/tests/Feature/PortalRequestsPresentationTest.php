@@ -7,7 +7,6 @@ use App\Presentation\IllustrativeUpdate;
 use App\Presentation\JourneyState;
 use App\Presentation\RequestSummary;
 use App\Presentation\ServiceFollowUp;
-use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
@@ -16,9 +15,7 @@ final class PortalRequestsPresentationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $database = $this->createMock(DatabaseManager::class);
-        $database->expects($this->never())->method('connection');
-        $this->app->instance('db', $database);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_services_and_requests_render_multiple_typed_fictional_records(): void

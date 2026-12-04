@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Presentation\DemoUniversityBenefitRequirements;
-use Illuminate\Database\DatabaseManager;
 use Tests\TestCase;
 
 final class PortalUniversityBenefitPresentationTest extends TestCase
@@ -13,9 +12,7 @@ final class PortalUniversityBenefitPresentationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $database = $this->createMock(DatabaseManager::class);
-        $database->expects($this->never())->method('connection');
-        $this->app->instance('db', $database);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_available_catalog_explains_all_four_nonbinding_university_requirements(): void

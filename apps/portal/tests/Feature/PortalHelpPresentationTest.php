@@ -6,7 +6,6 @@ use App\Presentation\ClientSection;
 use App\Presentation\DemoHelpCatalog;
 use App\Presentation\HelpCategory;
 use App\Presentation\HelpTopic;
-use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
@@ -15,9 +14,7 @@ final class PortalHelpPresentationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $database = $this->createMock(DatabaseManager::class);
-        $database->expects($this->never())->method('connection');
-        $this->app->instance('db', $database);
+        $this->forbidDatabaseConnections();
     }
 
     private function navigation(string $html): \DOMXPath

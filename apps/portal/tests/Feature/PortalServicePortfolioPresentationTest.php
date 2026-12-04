@@ -7,7 +7,6 @@ namespace Tests\Feature;
 use App\Domain\ServicePortfolio\PortfolioPreviewItem;
 use App\Domain\ServicePortfolio\PortfolioProduct;
 use App\Presentation\DemoServicePortfolio;
-use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
@@ -16,9 +15,7 @@ final class PortalServicePortfolioPresentationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $database = $this->createMock(DatabaseManager::class);
-        $database->expects($this->never())->method('connection');
-        $this->app->instance('db', $database);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_catalog_renders_all_five_product_cards_with_a_closed_checkout(): void

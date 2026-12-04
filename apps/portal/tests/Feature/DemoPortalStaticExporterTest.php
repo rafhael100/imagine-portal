@@ -10,7 +10,6 @@ use App\Presentation\DemoPortalNavigationAudit;
 use App\Presentation\DemoPortalOfflineExtras;
 use App\Presentation\DemoPortalReviewWalkthrough;
 use App\Presentation\ClientSection;
-use Illuminate\Database\DatabaseManager;
 use LogicException;
 use Tests\TestCase;
 
@@ -22,9 +21,7 @@ final class DemoPortalStaticExporterTest extends TestCase
     {
         parent::setUp();
         $this->temporaryDirectory = sys_get_temp_dir() . '/portal-f58-' . bin2hex(random_bytes(10));
-        $db = $this->createMock(DatabaseManager::class);
-        $db->expects(self::never())->method('connection');
-        $this->app->instance('db', $db);
+        $this->forbidDatabaseConnections();
     }
 
     protected function tearDown(): void

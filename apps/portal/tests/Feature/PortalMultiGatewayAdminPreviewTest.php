@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Illuminate\Database\DatabaseManager;
 use Tests\TestCase;
 
 final class PortalMultiGatewayAdminPreviewTest extends TestCase
@@ -12,9 +11,7 @@ final class PortalMultiGatewayAdminPreviewTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $db = $this->createMock(DatabaseManager::class);
-        $db->expects($this->never())->method('connection');
-        $this->app->instance('db', $db);
+        $this->forbidDatabaseConnections();
     }
 
     private function screen(array $overrides = []): string

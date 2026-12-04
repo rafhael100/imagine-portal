@@ -54,7 +54,9 @@ A [auditoria inicial](https://github.com/rafhael100/imagine-portal/actions/runs/
 | `symfony/mailer` | 7.4.22 | 7.4.24 |
 | `symfony/routing` | 7.4.23 | 7.4.24 |
 
-A correção conserva as restrições do `composer.json` e a auditoria obrigatória. A atualização focal informou zero avisos; a matriz remota valida instalação, auditoria e testes em PHP 8.3 e 8.4.
+A correção conserva as restrições do `composer.json` e a auditoria obrigatória. A atualização focal informou zero avisos, confirmados pela matriz remota em PHP 8.3 e 8.4.
+
+Essa matriz expôs também uma incompatibilidade das fixtures de apresentação com o novo teardown do Laravel: mocks sem `getConnections()` configurado retornavam `null`, interrompiam a limpeza e deixavam caches de componentes entre testes. O helper `Tests\TestCase::forbidDatabaseConnections()` agora representa explicitamente uma lista vazia e preserva `connection()->never()`. As 14 classes de apresentação compartilham essa configuração, sem alterar asserções ou bootstrap de produção. A causa e o diff foram revisados independentemente e os 15 arquivos passaram no lint; o resultado da suíte corrigida está nos checks da PR.
 
 ## Estado de publicação
 

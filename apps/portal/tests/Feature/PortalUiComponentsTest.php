@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Database\DatabaseManager;
 use Tests\TestCase;
 
 final class PortalUiComponentsTest extends TestCase
@@ -13,9 +12,7 @@ final class PortalUiComponentsTest extends TestCase
         parent::setUp();
 
         // Fail if rendering ever attempts to acquire a database connection.
-        $database = $this->createMock(DatabaseManager::class);
-        $database->expects($this->never())->method('connection');
-        $this->app->instance('db', $database);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_all_seven_unmounted_screens_render_semantic_demo_content(): void

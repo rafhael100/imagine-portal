@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Presentation\ClientSection;
 use App\Presentation\JourneyState;
-use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
@@ -13,9 +12,7 @@ final class PortalJourneyPresentationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $database = $this->createMock(DatabaseManager::class);
-        $database->expects($this->never())->method('connection');
-        $this->app->instance('db', $database);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_catalog_order_labels_and_exactly_one_active_item_match_all_seven_views(): void

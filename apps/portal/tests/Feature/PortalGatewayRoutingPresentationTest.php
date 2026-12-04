@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Illuminate\Database\DatabaseManager;
 use Tests\TestCase;
 
 final class PortalGatewayRoutingPresentationTest extends TestCase
@@ -11,9 +10,7 @@ final class PortalGatewayRoutingPresentationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $db = $this->createMock(DatabaseManager::class);
-        $db->expects($this->never())->method('connection');
-        $this->app->instance('db', $db);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_readonly_gateway_preview_uses_synthetic_fees_only(): void
