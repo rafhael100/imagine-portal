@@ -37,6 +37,9 @@ final class FullPortalPreviewServiceProvider extends ServiceProvider
                 Route::get('shop/orders/{id}/channel-plans',
                     [\App\Http\Controllers\PerformanceChannelPlanLabController::class,'show'])
                     ->name('portal.preview.f423.channel-plans');
+                Route::get('shop/orders/{id}/channel-drafts',
+                    [\App\Http\Controllers\PerformanceChannelDraftLabController::class,'show'])
+                    ->name('portal.preview.f423.channel-drafts');
                 Route::post('shop/orders/{id}/channel-plans/{provider}/approve',
                     [\App\Http\Controllers\PerformanceChannelPlanLabController::class,'approve'])
                     ->where('provider','google_ads|meta_ads')
@@ -84,6 +87,8 @@ final class FullPortalPreviewServiceProvider extends ServiceProvider
                     [\App\Http\Controllers\PerformanceS2SLabController::class,'persistDiagnosticPlan']);
                 Route::post('orders/{id}/channel-plans',
                     [\App\Http\Controllers\PerformanceS2SLabController::class,'persistChannelPlan']);
+                Route::post('orders/{id}/channel-drafts',
+                    [\App\Http\Controllers\PerformanceS2SLabController::class,'persistChannelDraft']);
                 Route::post('orders/{id}/internal-draft',
                     [\App\Http\Controllers\PerformanceS2SLabController::class,'persistInternalDraft']);
                 Route::post('orders/{id}/monitoring-samples',

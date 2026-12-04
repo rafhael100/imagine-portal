@@ -84,6 +84,9 @@
         .approve-button:hover{background:#f6a43d}
         .approved-message{color:#24683e;font-size:14px;margin:0}
         .approved-message strong{display:block;margin-bottom:3px}
+        .draft-next{margin-top:14px;padding-top:14px;border-top:1px solid #e6ebf0;font-size:13px}
+        .draft-next p{margin:0 0 7px;color:#53616d}
+        .draft-next a{display:inline-block;font-weight:700}
         .quiet-message{font-size:13px;color:#606b75;margin:0}
         .empty-state{padding:28px;border:1px solid #dfe5ea;background:#fff;border-radius:12px}
         .errors{border:1px solid #edc6c2;background:#fff4f3;border-radius:12px;padding:18px 20px;margin:20px 0;color:#8c2920}
@@ -139,6 +142,7 @@
                 $reviewable = $hasPlan && ($plan['state'] ?? null) === 'awaiting_separate_approval';
                 $analysisReady = ($channel['decision_state'] ?? null) === 'internal_review_only';
                 $action = $hasPlan ? ($actions[$plan['proposed_action'] ?? ''] ?? null) : null;
+                $hasDraft = $approved && is_array($channel['draft'] ?? null);
                 $badgeClass = $approved ? 'badge-approved' : ($reviewable ? 'badge-review' : 'badge-pending');
                 $statusLabel = $approved ? 'Plano aprovado' : ($reviewable ? 'Aguardando sua aprovação' : ($analysisReady ? 'Plano em preparação' : 'Aguardando análise'));
             @endphp
@@ -181,6 +185,10 @@
                 <div class="channel-review">
                     @if($approved)
                         <p class="approved-message" role="status"><strong>Esta versão do plano foi aprovada.</strong>A aprovação está registrada somente para {{ $channel['label'] }}.</p>
+                        <div class="draft-next">
+                            <p data-channel-draft-status="{{ $provider }}">{{ $hasDraft ? 'Rascunho interno disponível para consulta.' : 'Próxima etapa: preparar o rascunho deste canal.' }}</p>
+                            <a data-channel-draft-link="{{ $provider }}" href="{{ route('portal.preview.f423.channel-drafts', ['id' => $orderId]) }}#channel-draft-{{ $provider }}">{{ $hasDraft ? 'Ver rascunho de '.$channel['label'] : 'Acompanhar preparação do rascunho' }}</a>
+                        </div>
                     @elseif($reviewable && $action !== null)
                         <form method="post" action="{{ route('portal.preview.f423.channel-plan-approve', ['id' => $orderId, 'provider' => $provider]) }}" data-channel-approval="{{ $provider }}">
                             @csrf
