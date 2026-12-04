@@ -128,6 +128,8 @@ final class PerformanceOrderSnapshotLabController
                 }
                 $channel['decision_state']=$stored[$provider]['state'];
                 $channel['decision_reason']=$stored[$provider]['reason'];
+                $channel['decision_fingerprint']=$stored[$provider]['fingerprint'];
+                $channel['account_fingerprint']=$stored[$provider]['account_fingerprint'];
             }
             unset($channel);
         }
@@ -135,12 +137,20 @@ final class PerformanceOrderSnapshotLabController
             foreach($channels as &$channel) {
                 $channel['decision_state']='blocked';
                 $channel['decision_reason']='incomplete_or_unverified_performance_decision';
+                unset($channel['decision_fingerprint'],$channel['account_fingerprint']);
             }
             unset($channel);
         }
         $ready=0;
         if($complete) foreach($channels as $channel)
             if($channel['decision_state']==='internal_review_only') ++$ready;
+        // Separate, per-channel buyer reviews; never inherit the other channel's approval.
+        $channelPlans=$confirmed && $buyerApproved && $complete
+            ? app(\App\Homologation\F423ChannelPlanStore::class)
+                ->read($owner,$id,(int)$order['revision'],$digest)
+            : [];
+        $approvedChannelPlans=count(array_filter($channelPlans,
+            static fn(array $item):bool=>($item['buyer_plan_approved']??false)===true));
         // CI-only versioned diagnostic: never a draft, buyer plan approval
         // or Ads operation. Only from the already persisted Google decision.
         $googleOnly=count($channels)===1 && isset($channels['google_ads']);
@@ -179,6 +189,9 @@ final class PerformanceOrderSnapshotLabController
                     $proposal['proposal_fingerprint'])
             : null;
         $response = [
+            'channel_plans'=>$channelPlans,
+            'approved_channel_plans_count'=>$approvedChannelPlans,
+            'channel_plans_approved'=>$channels!==[] && $approvedChannelPlans===count($channels),
             'offline_improvement_simulation' => $offlineResult,
             'improvement_proposal' => $proposal,
             'monitoring_samples' => $samples,

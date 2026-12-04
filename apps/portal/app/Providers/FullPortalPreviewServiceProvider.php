@@ -34,6 +34,13 @@ final class FullPortalPreviewServiceProvider extends ServiceProvider
                 && getenv('PORTAL_PREVIEW_LOOPBACK_TEST') === '1') {
                 Route::get('shop/orders/{id}/performance-snapshot',
                     [\App\Http\Controllers\PerformanceOrderSnapshotLabController::class,'show']);
+                Route::get('shop/orders/{id}/channel-plans',
+                    [\App\Http\Controllers\PerformanceChannelPlanLabController::class,'show'])
+                    ->name('portal.preview.f423.channel-plans');
+                Route::post('shop/orders/{id}/channel-plans/{provider}/approve',
+                    [\App\Http\Controllers\PerformanceChannelPlanLabController::class,'approve'])
+                    ->where('provider','google_ads|meta_ads')
+                    ->name('portal.preview.f423.channel-plan-approve');
                 // Exact buyer-visible PAUSED mock receipt, no delivery or Ads rights.
                 Route::get('shop/orders/{id}/paused-stage-receipt',
                     [\App\Http\Controllers\PerformanceOrderSnapshotLabController::class,'pausedStageReceipt']);
@@ -75,6 +82,8 @@ final class FullPortalPreviewServiceProvider extends ServiceProvider
                     [\App\Http\Controllers\PerformanceS2SLabController::class,'persist']);
                 Route::post('orders/{id}/diagnostic-plan',
                     [\App\Http\Controllers\PerformanceS2SLabController::class,'persistDiagnosticPlan']);
+                Route::post('orders/{id}/channel-plans',
+                    [\App\Http\Controllers\PerformanceS2SLabController::class,'persistChannelPlan']);
                 Route::post('orders/{id}/internal-draft',
                     [\App\Http\Controllers\PerformanceS2SLabController::class,'persistInternalDraft']);
                 Route::post('orders/{id}/monitoring-samples',

@@ -35,6 +35,15 @@ jobs:
         run: |
           test "$(git -C perf-f423 rev-parse HEAD)" = "33f3e86cdf5d7378ed17f9877addc407fe41db17"
           test -f perf-f423/tests/fixtures/SyntheticTwoChannelOrderReadiness.php
+      - name: Checkout exact Performance per-channel planner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: rafhael100/imagine-performance-ai
+          ref: b34ed8f1b44fcc57ffa1021b2cfbe8ba2c1bddb3
+          path: perf-channel
+          persist-credentials: false
+      - name: Verify planner source matches the reviewed commit
+        run: test "$(git -C perf-channel rev-parse HEAD)" = "b34ed8f1b44fcc57ffa1021b2cfbe8ba2c1bddb3"
       - name: Build existing locked runtime from official base images
         run: docker build -f infra/development/portal-auth/Dockerfile -t imagine-portal-private-auth:local .
       - name: Build isolated purchase application before generating private files
@@ -70,6 +79,11 @@ jobs:
           docker compose -f compose.yaml -f compose.ci.yaml run --rm -T --no-deps \
             --entrypoint php application f423-google-plan-approval-preflight.php
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U postgres -d portal_purchase_rehearsal < f423-google-plan-approval-schema.sql
+          # Independent per-channel plans and approvals; the existing Google
+          # journey keeps its own immutable ledgers and semantics.
+          docker compose -f compose.yaml -f compose.ci.yaml run --rm -T --no-deps \
+            --entrypoint php application f423-channel-plan-preflight.php
+          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U postgres -d portal_purchase_rehearsal < f423-channel-plan-schema.sql
           # Strictly AFTER a fresh effective Laravel and TCP PG18 disposable
           # destination attestation, create ONLY an immutable internal draft.
           docker compose -f compose.yaml -f compose.ci.yaml run --rm -T --no-deps \
@@ -442,6 +456,23 @@ jobs:
               assert hashlib.sha256(data).hexdigest()==item['sha256']
           print('PASS 5 synthetic customer/admin screenshots with SHA256 checks')
           PY
+      - name: Independent Google and Meta buyer plans on a new persisted order
+        env:
+          PORTAL_CHANNEL_PLAN_SHOTS_DIR: ${{ runner.temp }}/portal-channel-plan-shots
+        run: |
+          set -euo pipefail
+          # A new purchase keeps the historical blocked-Meta and Google-only
+          # regression orders untouched. Provider callbacks remain injected.
+          /tmp/private-purchase-browser/bin/python apps/portal/ops/private-purchase/test_sandbox_performance_activation.py
+          /tmp/private-purchase-browser/bin/python apps/portal/ops/private-purchase/test_f423_channel_plans.py
+          echo 'PASS two-channel planning: same purchase, separate approvals, immutable replay, restart readback and stale revision denial; synthetic only' >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve synthetic channel-plan screenshots
+        uses: actions/upload-artifact@v5
+        with:
+          name: imagine-performance-channel-plans
+          path: ${{ runner.temp }}/portal-channel-plan-shots/
+          if-no-files-found: error
+          retention-days: 7
       - name: Preserve synthetic individual-customer flow screenshots (7 days)
         uses: actions/upload-artifact@v5
         with:

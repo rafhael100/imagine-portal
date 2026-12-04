@@ -10,6 +10,7 @@ COPY apps/portal/ops/private-purchase/full-layout.blade.php ./resources/views/co
 COPY apps/portal/app/Http/Controllers/CustomerWorkPreviewController.php ./app/Http/Controllers/
 COPY apps/portal/app/Http/Controllers/CustomerPreviewController.php ./app/Http/Controllers/
 COPY apps/portal/app/Http/Controllers/PerformanceOrderSnapshotLabController.php ./app/Http/Controllers/
+COPY apps/portal/app/Http/Controllers/PerformanceChannelPlanLabController.php ./app/Http/Controllers/
 COPY apps/portal/app/Http/Controllers/PerformanceS2SLabController.php ./app/Http/Controllers/
 COPY apps/portal/app/Http/Controllers/FullPortalPreviewController.php ./app/Http/Controllers/
 COPY apps/portal/app/Providers/FullPortalPreviewServiceProvider.php ./app/Providers/
@@ -25,6 +26,7 @@ COPY apps/portal/ops/private-purchase/f423-approval-preflight.php ./f423-approva
 COPY apps/portal/ops/private-purchase/f423-performance-bridge-preflight.php ./f423-performance-bridge-preflight.php
 COPY apps/portal/ops/private-purchase/f423-google-plan-preflight.php ./f423-google-plan-preflight.php
 COPY apps/portal/ops/private-purchase/f423-google-plan-approval-preflight.php ./f423-google-plan-approval-preflight.php
+COPY apps/portal/ops/private-purchase/f423-channel-plan-preflight.php ./f423-channel-plan-preflight.php
 COPY apps/portal/ops/private-purchase/f423-google-internal-draft-preflight.php ./f423-google-internal-draft-preflight.php
 COPY apps/portal/ops/private-purchase/f423-google-monitoring-preflight.php ./f423-google-monitoring-preflight.php
 COPY apps/portal/ops/private-purchase/f423-google-improvement-proposal-preflight.php ./f423-google-improvement-proposal-preflight.php
