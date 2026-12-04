@@ -1,0 +1,118 @@
+name: Three transient socket peers
+'on':
+  push:
+    branches: [lab/dynamic-three-socket-v255-once]
+permissions: {}
+jobs:
+  lifecycle:
+    if: >-
+      github.event.created && !github.event.deleted &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.ref == 'refs/heads/lab/dynamic-three-socket-v255-once' &&
+      github.sha == github.event.after && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Observe socket ownership and release
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -n /usr/bin/python3 -I - <<'PY'
+          import os
+          import hashlib
+          import secrets
+          import signal
+          import subprocess
+          import time
+          from pathlib import Path
+
+          def run(*args, check=True):
+              return subprocess.run(args, text=True, capture_output=True,
+                                    timeout=10, check=check)
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          def lookup(db, key, backend=None, missing=False):
+              cmd = ['getent'] + (['-s', backend] if backend else [])
+              result = run(*cmd, db, str(key), check=False)
+              if missing:
+                  require(result.returncode == 2 and not result.stdout, 'unexpected NSS entry or error')
+                  return
+              require(result.returncode == 0, 'NSS lookup failed')
+              return result.stdout.strip().split(':')
+
+          def prop(key):
+              return run('systemctl', 'show', unit, '-p', key, '--value').stdout.strip()
+
+          def accounts():
+              return tuple(hashlib.sha256(Path('/etc', f).read_bytes()).digest()
+                           for f in ('passwd', 'group', 'shadow', 'gshadow'))
+
+          def interrupted(*_):
+              raise InterruptedError('cancelled')
+
+          signal.signal(signal.SIGTERM, interrupted)
+          signal.signal(signal.SIGINT, interrupted)
+          require(Path('/proc/1/comm').read_text().strip() == 'systemd', 'PID 1')
+          require(run('systemctl', 'show', '-p', 'Version', '--value').stdout.strip().split('.')[0] == '255',
+                  'manager version')
+          import socket
+          import tempfile
+          import struct
+
+          names = ['dynlab' + secrets.token_hex(8) for _ in range(3)]
+          before = accounts()
+          owned = {}
+          ids = {}
+          for name in names:
+              for db in ('passwd','group'):
+                  lookup(db,name,missing=True)
+          try:
+              for name in names:
+                  unit = name + '.service'
+                  marker = 'synthetic-' + secrets.token_hex(16)
+                  r = run('systemctl','show',unit,'-p','LoadState','--value',check=False)
+                  require(r.stdout.strip()=='not-found' and r.returncode in (0,4),'collision')
+                  owned[unit] = marker
+                  run('systemd-run','--unit='+unit,'--description='+marker,'--remain-after-exit',
+                      '--property=Type=oneshot','--property=DynamicUser=yes','--property=User='+name,
+                      '--property=PrivateNetwork=yes','--property=NoNewPrivileges=yes','/usr/bin/true')
+                  require([prop(k) for k in ('Description','ActiveState','SubState','MainPID','ControlPID')]
+                          == [marker,'active','exited','0','0'],'holder')
+                  p=lookup('passwd',name); g=lookup('group',name)
+                  ids[name]=(int(p[2]),int(g[2]))
+                  require(p[3]==g[2],'gid')
+              require(all(len({v[k] for v in ids.values()})==3 for k in (0,1)),'distinct')
+              with tempfile.TemporaryDirectory() as root:
+                  os.chmod(root,0o711)
+                  for i,name in enumerate(names):
+                      uid,gid=ids[name]
+                      path=str(Path(root)/('s'+str(i)))
+                      with socket.socket(socket.AF_UNIX) as server:
+                          server.bind(path); os.chown(path,uid,gid); os.chmod(path,0o600); server.listen()
+                          for peer,expected in ((names[(i+1)%3],False),(name,True)):
+                              pu,pg=ids[peer]
+                              child=subprocess.run(['/usr/bin/python3','-I','-c',
+                                  'import socket,sys\ns=socket.socket(socket.AF_UNIX)\ntry:s.connect(sys.argv[1])\nexcept PermissionError:sys.exit(13)',path],
+                                  user=pu,group=pg,extra_groups=[],timeout=4)
+                              require(child.returncode==(0 if expected else 13),'peer access')
+                          server.settimeout(2)
+                          conn,_=server.accept()
+                          with conn:
+                              _,u,g=struct.unpack('3i',conn.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
+                              require((u,g)==(uid,gid),'kernel peer')
+                      os.unlink(path)
+          finally:
+              for unit,marker in reversed(owned.items()):
+                  if prop('LoadState')!='not-found':
+                      require(prop('Description')==marker,'ownership')
+                      run('systemctl','stop',unit)
+              for name in names:
+                  for k,db in enumerate(('passwd','group')):
+                      lookup(db,name,missing=True)
+                      if name in ids:lookup(db,ids[name][k],missing=True)
+              require(accounts()==before,'static files changed')
+          print('PASS: three dynamic owners, wrong peers denied, correct kernel peers, identities released')
+          PY
