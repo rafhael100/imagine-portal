@@ -1,0 +1,108 @@
+name: Dynamic identity lifecycle
+'on':
+  push:
+    branches: [lab/dynamic-identity-v255-once]
+permissions: {}
+jobs:
+  lifecycle:
+    if: >-
+      github.event.created && !github.event.deleted &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.ref == 'refs/heads/lab/dynamic-identity-v255-once' &&
+      github.sha == github.event.after && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Observe one transient identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -n /usr/bin/python3 -I - <<'PY'
+          import hashlib
+          import secrets
+          import signal
+          import subprocess
+          import time
+          from pathlib import Path
+
+          def run(*args, check=True):
+              return subprocess.run(args, text=True, capture_output=True,
+                                    timeout=10, check=check)
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          def lookup(db, key, backend=None, missing=False):
+              cmd = ['getent'] + (['-s', backend] if backend else [])
+              result = run(*cmd, db, str(key), check=False)
+              if missing:
+                  require(result.returncode == 2 and not result.stdout, 'unexpected NSS entry or error')
+                  return
+              require(result.returncode == 0, 'NSS lookup failed')
+              return result.stdout.strip().split(':')
+
+          def prop(key):
+              return run('systemctl', 'show', unit, '-p', key, '--value').stdout.strip()
+
+          def accounts():
+              return tuple(hashlib.sha256(Path('/etc', f).read_bytes()).digest()
+                           for f in ('passwd', 'group', 'shadow', 'gshadow'))
+
+          def interrupted(*_):
+              raise InterruptedError('cancelled')
+
+          signal.signal(signal.SIGTERM, interrupted)
+          signal.signal(signal.SIGINT, interrupted)
+          require(Path('/proc/1/comm').read_text().strip() == 'systemd', 'PID 1')
+          require(run('systemctl', 'show', '-p', 'Version', '--value').stdout.strip().split('.')[0] == '255',
+                  'manager version')
+          name = 'dynlab' + secrets.token_hex(8)
+          unit = name + '.service'
+          marker = 'synthetic-' + secrets.token_hex(16)
+          missing_unit = run('systemctl', 'show', unit, '-p', 'LoadState', '--value', check=False)
+          require(missing_unit.stdout.strip() == 'not-found' and missing_unit.returncode in (0, 4), 'collision')
+          before = accounts()
+          for db in ('passwd', 'group'):
+              lookup(db, name, missing=True)
+          ids = {}
+          try:
+              run('systemd-run', '--unit=' + unit, '--description=' + marker, '--remain-after-exit',
+                  '--property=Type=oneshot', '--property=DynamicUser=yes', '--property=User=' + name,
+                  '--property=PrivateNetwork=yes', '--property=NoNewPrivileges=yes', '/usr/bin/true')
+              def active():
+                  return [prop(k) for k in ('ActiveState', 'SubState', 'MainPID', 'ControlPID')] == [
+                      'active', 'exited', '0', '0']
+              require(prop('Description') == marker and active(), 'unit lifecycle')
+              for db in ('passwd', 'group'):
+                  row = lookup(db, name)
+                  ident = int(row[2])
+                  require(row[0] == name and ident > 0 and lookup(db, ident)[0] == name, 'reverse mapping')
+                  require(lookup(db, name, 'systemd') == row, 'systemd NSS')
+                  lookup(db, name, 'files', missing=True)
+                  lookup(db, ident, 'files', missing=True)
+                  ids[db] = ident
+              require(int(lookup('passwd', name)[3]) == ids['group'], 'primary gid')
+              for status in Path('/proc').glob('[0-9]*/task/[0-9]*/status'):
+                  try:
+                      lines = status.read_text().splitlines()
+                  except (FileNotFoundError, ProcessLookupError):
+                      continue
+                  for line in lines:
+                      key, _, values = line.partition(':')
+                      if key in ('Uid', 'Gid', 'Groups'):
+                          ident = ids['passwd' if key == 'Uid' else 'group']
+                          require(ident not in map(int, values.split()), 'live thread with dynamic ID')
+              require(active() and accounts() == before, 'held state drift')
+          finally:
+              state = run('systemctl', 'show', unit, '-p', 'LoadState', '--value', check=False)
+              if state.stdout.strip() != 'not-found':
+                  require(prop('Description') == marker, 'cleanup ownership')
+                  run('systemctl', 'stop', unit)
+              for db in ('passwd', 'group'):
+                  for key in (name, ids.get(db)):
+                      if key is not None:
+                          lookup(db, key, missing=True)
+              require(accounts() == before, 'static account files changed')
+          print('PASS: active/exited, NSS, process scan, release and static account files')
+          PY
