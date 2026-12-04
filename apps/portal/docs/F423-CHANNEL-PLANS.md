@@ -38,11 +38,26 @@ O snapshot acrescenta `channel_plans`, `approved_channel_plans_count` e `channel
 - Python de teste e YAML de workflow/Compose: análise sintática aprovada.
 - A view foi compilada com o Laravel `13.40.0` exato do `composer.lock` e renderizada em quatro estados sintéticos: ambos pendentes, aprovação parcial, ambos aprovados e nenhum canal. O HTML confirmou contagem e formulários independentes, com hashes fora do texto visível.
 - Revisão independente: integração, vínculo por canal e consistência dos contratos revisados; corrigidos provisionamento do schema no workflow e rótulo do botão Meta no teste.
-- O teste completo de HTTP, PostgreSQL18, aprovações, isolamento e reinício foi preparado em `test_f423_channel_plans.py`, mas ainda não foi executado.
-- A inspeção visual em Chromium não foi concluída: não havia binário local utilizável e o download do navegador retornou HTTP 403. A renderização HTML acima não substitui esse teste de navegador.
+- `test_f423_channel_plans.py` cobre HTTP, PostgreSQL18, aprovações independentes, isolamento, reenvio e reinício em Chromium. Seus resultados e capturas são associados à revisão exata na [PR #1119](https://github.com/rafhael100/imagine-portal/pull/1119).
+- A [primeira integração remota](https://github.com/rafhael100/imagine-portal/actions/runs/47250562723) confirmou schema, jornada anterior e dois planos persistidos sem duplicação. Parou antes das aprovações por uma comparação do teste com texto transformado em maiúsculas pelo CSS. A asserção foi corrigida para conferir os dois rótulos pelo conteúdo do DOM, preservando a interface.
+- A inspeção HTML local usa a versão inicial Laravel 13.40.0; a compilação Blade e o navegador na versão atualizada são verificados pelo CI da PR.
+
+## Correção de dependências identificada no CI
+
+A [auditoria inicial](https://github.com/rafhael100/imagine-portal/actions/runs/47250562915) encontrou 21 avisos em quatro pacotes do lock herdado, interrompendo a matriz Laravel antes dos testes. O Composer 2.11.3, igual ao usado no CI, atualiza apenas os cinco pacotes abaixo; `http-foundation` é exigido pela correção de `http-kernel`.
+
+| Pacote | Versão anterior | Versão corrigida |
+|---|---|---|
+| `laravel/framework` | 13.40.0 | 13.44.1 |
+| `symfony/http-foundation` | 7.4.23 | 7.4.24 |
+| `symfony/http-kernel` | 7.4.23 | 7.4.24 |
+| `symfony/mailer` | 7.4.22 | 7.4.24 |
+| `symfony/routing` | 7.4.23 | 7.4.24 |
+
+A correção conserva as restrições do `composer.json` e a auditoria obrigatória. A atualização focal informou zero avisos; a matriz remota valida instalação, auditoria e testes em PHP 8.3 e 8.4.
 
 ## Estado de publicação
 
 O usuário autorizou explicitamente a publicação nos dois repositórios públicos, a abertura de PRs em rascunho e a execução do CI. O motor está publicado na [PR #459](https://github.com/rafhael100/imagine-performance-ai/pull/459), com a mesma árvore Git validada localmente. A publicação pela conexão GitHub alterou os metadados do commit; o workflow do Portal fixa a SHA publicada acima.
 
-A PR complementar do Portal usa a base #1067 e executa a integração completa em ambiente descartável. Os resultados do CI serão registrados nas PRs após a execução. Esta etapa não inclui merge, instalação na VPS, ativação de anúncios ou cobranças.
+A [PR #1119 do Portal](https://github.com/rafhael100/imagine-portal/pull/1119) usa a base #1067 e executa a integração completa em ambiente descartável. As descrições e os checks das PRs registram os resultados por revisão. Esta etapa não inclui merge, instalação na VPS, ativação de anúncios ou cobranças.

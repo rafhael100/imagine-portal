@@ -203,7 +203,13 @@ def main():
 
         assert page.goto(review_url).status == 200
         assert page.locator("[data-channel-approval]").count() == 2
-        assert "Amostra demonstrativa" in page.locator("body").inner_text()
+        sample_labels = [
+            " ".join(text.split())
+            for text in page.locator(".sample-label").all_text_contents()
+        ]
+        assert sample_labels == ["Amostra demonstrativa", "Amostra demonstrativa"], (
+            "Each channel must identify its sample as demonstrative, independent of CSS capitalization"
+        )
         assert "R$ 1.000,00" in page.locator('[data-channel="google_ads"]').inner_text()
         assert "R$ 700,00" in page.locator('[data-channel="meta_ads"]').inner_text()
         assert all(value not in page.locator("body").inner_text() for value in fingerprints.values()), (
