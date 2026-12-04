@@ -1,0 +1,98 @@
+name: Transient socket credential activation
+'on':
+  push:
+    branches: [lab/dynamic-activation-v255-once]
+permissions: {}
+jobs:
+  lifecycle:
+    if: >-
+      github.event.created && !github.event.deleted &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.ref == 'refs/heads/lab/dynamic-activation-v255-once' &&
+      github.sha == github.event.after && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Observe activated service and teardown
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo -n /usr/bin/python3 -I - <<'PY'
+          import hashlib, os, pwd, secrets, shutil, signal, socket, subprocess, tempfile
+          from pathlib import Path
+
+          def run(*args, check=True):
+              return subprocess.run(args, check=check, capture_output=True, text=True, timeout=12)
+          def require(value, reason):
+              if not value: raise RuntimeError(reason)
+          def prop(unit, key):
+              return run('systemctl','show',unit,'-p',key,'--value').stdout.strip()
+          def interrupt(*args):
+              raise InterruptedError()
+          signal.signal(signal.SIGTERM,interrupt)
+          signal.signal(signal.SIGINT,interrupt)
+          require(run('systemctl','show','-p','Version','--value').stdout.startswith('255.'),'version')
+          tag='dy'+secrets.token_hex(6)
+          marker='probe-'+secrets.token_hex(8)
+          base=Path(tempfile.mkdtemp(prefix='activation-',dir='/run'))
+          root=base/'root'
+          sock=base/'unix.sock'
+          directory=Path('/run/systemd/system')
+          units=[]
+          holders=[]
+          def write_unit(name,body):
+              path=directory/name
+              with path.open('x') as f:
+                  units.append((path,os.fstat(f.fileno()).st_ino))
+                  f.write('[Unit]\nDescription='+marker+'\n'+body)
+          try:
+              base.chmod(0o711)
+              for p in ['usr','etc','run','opt']:
+                  (root/p).mkdir(parents=True,exist_ok=True)
+              for p in ('bin','lib','lib64'):
+                  (root/p).symlink_to('usr/'+p)
+              (root/'opt/inside').touch()
+              payload=secrets.token_bytes(32)
+              source=base/'sample';source.write_bytes(payload);source.chmod(0o400)
+              ids=[]
+              for suffix in ('c','s'):
+                  name=tag+suffix
+                  require(run('getent','passwd',name,check=False).returncode==2,'collision')
+                  unit=name+'.service'
+                  require(prop(unit,'LoadState')=='not-found','unit collision')
+                  holders.append((unit,name))
+                  run('systemd-run','--unit='+unit,'--description='+marker,'--remain-after-exit','-p','Type=oneshot','-p','DynamicUser=yes','-p','User='+name,'-p','PrivateNetwork=yes','/usr/bin/true')
+                  p=pwd.getpwnam(name)
+                  ids.append((p.pw_uid,p.pw_gid))
+              require(ids[0][0]!=ids[1][0],'uids')
+              script=root/'opt/probe.py'
+              script.write_text("import hashlib,os,signal,sys\nfrom pathlib import Path\nassert Path('/opt/inside').exists() and not Path(sys.argv[1]).exists()\nx=Path(os.environ['CREDENTIALS_DIRECTORY'],'sample').read_bytes()\nos.write(1,hashlib.sha256(x).hexdigest().encode()+b'\\n')\nsignal.pause()\n")
+              template=tag+'@.service'; listener=tag+'.socket'
+              write_unit(template,f'[Service]\nUser={ids[1][0]}\nGroup={ids[1][1]}\nRootDirectory={root}\nBindReadOnlyPaths=/usr\nPrivateNetwork=yes\nNoNewPrivileges=yes\nLoadCredential=sample:{source}\nStandardInput=socket\nStandardOutput=socket\nExecStart=/usr/bin/python3 -IB /opt/probe.py {source}\n')
+              write_unit(listener,f'[Socket]\nListenStream={sock}\nAccept=yes\nSocketUser={ids[0][0]}\nSocketMode=0600\nRemoveOnStop=yes\n')
+              run('systemctl','daemon-reload');run('systemctl','start',listener)
+              code="import os,socket,sys\nassert not os.access(sys.argv[2],os.R_OK)\ns=socket.socket(socket.AF_UNIX);s.settimeout(6);s.connect(sys.argv[1]);print(s.makefile().readline().strip())"
+              client=subprocess.run(['/usr/bin/python3','-I','-c',code,str(sock),str(source)],user=ids[0][0],group=ids[0][1],extra_groups=[],capture_output=True,text=True,timeout=8,check=True)
+              require(client.stdout.strip()==hashlib.sha256(payload).hexdigest(),'credential')
+              print('PASS socket-activated credential response',flush=True)
+          finally:
+              signal.signal(signal.SIGTERM,signal.SIG_IGN)
+              if any(p.name==tag+'.socket' for p,_ in units):
+                  run('systemctl','stop',tag+'.socket')
+                  for row in run('systemctl','list-units','--plain','--all','--no-legend',tag+'@*.service').stdout.splitlines():
+                      instance=row.split()[0]
+                      require(prop(instance,'Description')==marker,'instance ownership')
+                      run('systemctl','stop',instance)
+                      require(prop(instance,'MainPID')=='0','instance process')
+                  require(not sock.exists(),'socket cleanup')
+              for p,ino in units:
+                  require(p.lstat().st_ino==ino,'file ownership');p.unlink()
+              if units:run('systemctl','daemon-reload')
+              shutil.rmtree(base)
+              for unit,name in reversed(holders):
+                  if prop(unit,'LoadState')!='not-found':
+                      require(prop(unit,'Description')==marker,'holder ownership')
+                      run('systemctl','stop',unit)
+                  require(run('getent','passwd',name,check=False).returncode==2,'release')
+          print('PASS consumers stopped before identity release')
+          PY
