@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Presentation\DemoSitesEditorialPreview;
-use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
@@ -18,9 +17,7 @@ final class PortalSitesEditorialPreviewTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $db=$this->createMock(DatabaseManager::class);
-        $db->expects(self::never())->method('connection');
-        $this->app->instance('db',$db);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_onepage_and_landing_page_are_rendered_in_read_only_request_preview(): void

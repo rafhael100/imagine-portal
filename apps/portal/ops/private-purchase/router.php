@@ -49,6 +49,8 @@ try {
  $app->instance(App\Homologation\F423PerformanceDecisionStore::class,new App\Homologation\F423PerformanceDecisionStore($pdo,$app->make(App\Homologation\CustomerPreviewStore::class)));
  if($ci) $app->instance(App\Homologation\F423GoogleDiagnosticPlanStore::class,
    new App\Homologation\F423GoogleDiagnosticPlanStore($pdo,$app->make(App\Homologation\CustomerPreviewStore::class)));
+ if($ci) $app->instance(App\Homologation\F423ChannelPlanStore::class,
+   new App\Homologation\F423ChannelPlanStore($pdo,$app->make(App\Homologation\CustomerPreviewStore::class)));
  if($ci) $app->instance(App\Homologation\F423GoogleCampaignDraftStore::class,
    new App\Homologation\F423GoogleCampaignDraftStore($pdo,$app->make(App\Homologation\CustomerPreviewStore::class)));
  if($ci) $app->instance(App\Homologation\F423GoogleMonitoringSampleStore::class,

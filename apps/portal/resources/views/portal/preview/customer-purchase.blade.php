@@ -99,6 +99,7 @@
 @if(($order['f423_review']['approval_kind']??null)==='ci_buyer_briefing_review')
 <p class="status">Revisão exata validada pelo comprador autenticado nesta simulação.</p>
 <p>Isto não concede acesso a Google/Meta e não aprova o plano posterior do Performance.</p>
+<p><a href="{{ route('portal.preview.f423.channel-plans',['id'=>$order['id']]) }}">Acompanhar e revisar os planos por canal</a></p>
 @else
 <p>A submissão do briefing ainda não equivale à validação. Confirme esta revisão específica apenas no laboratório CI.</p>
 <form method="post" action="{{ url('/_preview/portal/shop/orders/'.$order['id'].'/briefing-review') }}">

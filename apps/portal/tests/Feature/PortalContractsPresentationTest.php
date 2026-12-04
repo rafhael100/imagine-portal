@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Presentation\DemoContractOverview;
-use Illuminate\Database\DatabaseManager;
 use Tests\TestCase;
 
 final class PortalContractsPresentationTest extends TestCase
@@ -13,9 +12,7 @@ final class PortalContractsPresentationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $db = $this->createMock(DatabaseManager::class);
-        $db->expects($this->never())->method('connection');
-        $this->app->instance('db', $db);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_contract_preview_renders_each_independent_service_without_claiming_signature(): void

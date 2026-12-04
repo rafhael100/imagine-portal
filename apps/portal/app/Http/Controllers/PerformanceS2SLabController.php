@@ -35,6 +35,27 @@ final class PerformanceS2SLabController
         abort_unless($request->header('X-F423-Company')===$company,403);
     }
 
+    /** Persist a synthetic diagnostic for one exact selected channel. */
+    public function persistChannelPlan(Request $request,string $id)
+    {
+        $company=$request->header('X-F423-Company','');
+        $this->verify($request,$id,(string)$company);
+        abort_unless(str_starts_with((string)$request->header('Content-Type',''),'application/json'),415);
+        abort_unless(strlen($request->getContent())<=4096,413);
+        $payload=json_decode($request->getContent(),true);
+        abort_unless(is_array($payload),422);
+        try {
+            $out=app(\App\Homologation\F423ChannelPlanStore::class)
+                ->persist((string)$company,$id,$payload);
+        } catch (\Throwable) {
+            error_log('F423 channel plan rejected');
+            abort(409,'O plano não corresponde à revisão atual deste canal.');
+        }
+        return response()->json(['schema'=>'f423_persisted_channel_plan_ci_v1',...$out,
+            'operational_enabled'=>false,'ads_write_enabled'=>false,'billable'=>false])
+            ->header('Cache-Control','no-store, private');
+    }
+
     public function source(Request $request,string $id)
     {
         $company=$request->header('X-F423-Company','');

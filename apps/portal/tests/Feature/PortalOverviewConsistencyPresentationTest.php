@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Presentation\DemoClientOverview;
-use Illuminate\Database\DatabaseManager;
 use Tests\TestCase;
 
 final class PortalOverviewConsistencyPresentationTest extends TestCase
@@ -14,9 +13,7 @@ final class PortalOverviewConsistencyPresentationTest extends TestCase
     {
         parent::setUp();
 
-        $database = $this->createMock(DatabaseManager::class);
-        $database->expects($this->never())->method('connection');
-        $this->app->instance('db', $database);
+        $this->forbidDatabaseConnections();
     }
 
     public function test_overview_uses_consistent_three_three_three_counts(): void
