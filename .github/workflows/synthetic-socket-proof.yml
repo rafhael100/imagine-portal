@@ -1,0 +1,264 @@
+name: Synthetic socket activation
+'on':
+  push:
+    branches: [ci/synthetic-socket-proof]
+permissions: {}
+jobs:
+  proof:
+    if: github.event.created && !github.event.deleted && github.run_attempt == '1' && github.ref == github.event.ref && github.sha == github.event.after
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Verify disposable VM and exercise synthetic Unix sockets
+        shell: bash
+        run: |
+          sudo -n env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin /bin/bash <<'FXROOT'
+          set -Eeuo pipefail
+          test "$(cat /proc/1/comm)" = systemd
+          test "$(uname -m)" = x86_64
+          test "$(systemd-detect-virt --container || true)" = none
+          roles=(fxlab-client fxlab-relay fxlab-reader)
+          names=(entry store probe)
+          unitdir=/run/systemd/system
+          units=(fxlab-switch-close.service)
+          for n in "${names[@]}"; do units+=("fxlab-$n.socket" "fxlab-$n@.service"); done
+          for d in /opt/fxlab /etc/fxlab /var/lib/fxlab /run/fxlab*; do test ! -e "$d" && test ! -L "$d" || exit 1; done
+          mapfile -t dirs < <(systemd-analyze unit-paths)
+          (( ${#dirs[@]} > 0 ))
+          for d in "${dirs[@]}"; do
+            for f in "$d"/fxlab*; do [[ ! -e "$f" && ! -L "$f" ]] || exit 1; done
+          done
+          test -z "$(systemctl list-units --all --plain --no-legend 'fxlab*')"
+          for n in "${roles[@]}"; do
+            for db in passwd group; do
+              if getent "$db" "$n" >/dev/null; then exit 1; else test "$?" = 2; fi
+            done
+          done
+          created=()
+          cleanup(){
+            rc=$?
+            trap - EXIT
+            set +e
+            for n in "${names[@]}"; do
+              if test -f "$unitdir/fxlab-$n.socket"; then systemctl stop "fxlab-$n.socket" >/dev/null 2>&1; fi
+            done
+            for n in $(systemctl list-units --plain --all --no-legend 'fxlab*' | awk '{print $1}'); do
+              systemctl stop "$n" >/dev/null 2>&1
+              systemctl reset-failed "$n" >/dev/null 2>&1
+            done
+            for n in "${units[@]}"; do rm -f -- "$unitdir/$n" || rc=1; done
+            systemctl daemon-reload || rc=1
+            for n in "${names[@]}"; do test ! -e "/run/fxlab-$n.sock" || rc=1; done
+            test -z "$(systemctl list-units --all --plain --no-legend 'fxlab*')" || rc=1
+            rm -rf -- /opt/fxlab /etc/fxlab /var/lib/fxlab || rc=1
+            for n in "${created[@]}"; do
+              userdel "$n" || rc=1
+              if getent group "$n" >/dev/null; then groupdel "$n" || rc=1; fi
+              if getent passwd "$n" >/dev/null || getent group "$n" >/dev/null; then rc=1; fi
+            done
+            if test "$rc" = 0; then echo "PASS role, socket, child, output and cleanup checks"; fi
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          trap 'exit 130' INT TERM HUP
+          for n in "${roles[@]}"; do
+            useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$n"
+            created+=("$n")
+            test "$(passwd -S "$n" | awk '{print $2}')" = L
+            test "$(id -Gn "$n")" = "$n"
+          done
+          test "$(for n in "${roles[@]}"; do id -u "$n"; done | sort -u | wc -l)" = 3
+          install -d -m 0755 /opt/fxlab
+          install -d -m 0700 /etc/fxlab /etc/fxlab/outbox /etc/fxlab/switch /var/lib/fxlab /var/lib/fxlab/switch
+          echo open >/etc/fxlab/switch/switch
+          touch /var/lib/fxlab/lock
+          cat > /run/systemd/system/fxlab-entry.socket <<'UNIT'
+          [Unit]
+          Description=Private fixture entry socket
+          [Socket]
+          ListenStream=/run/fxlab-entry.sock
+          SocketUser=fxlab-client
+          SocketMode=0600
+          Accept=yes
+          RemoveOnStop=yes
+          MaxConnections=2
+          UNIT
+          cat > /run/systemd/system/fxlab-entry@.service <<'UNIT'
+          [Unit]
+          Description=Private fixture entry request
+          [Service]
+          User=fxlab-relay
+          StandardInput=socket
+          StandardOutput=journal
+          ExecStart=/usr/bin/python3 -IB /opt/fxlab/fixture.py front
+          UMask=0077
+          ProtectSystem=strict
+          ProtectHome=yes
+          PrivateTmp=yes
+          PrivateNetwork=yes
+          NoNewPrivileges=yes
+          RestrictAddressFamilies=AF_UNIX
+          RuntimeMaxSec=45
+          CapabilityBoundingSet=
+          InaccessiblePaths=-/run/docker.sock -/etc/fxlab -/var/lib/fxlab
+          UNIT
+          cat > /run/systemd/system/fxlab-store.socket <<'UNIT'
+          [Unit]
+          Description=Private fixture store socket
+          [Socket]
+          ListenStream=/run/fxlab-store.sock
+          SocketUser=fxlab-relay
+          SocketMode=0600
+          Accept=yes
+          RemoveOnStop=yes
+          MaxConnections=2
+          UNIT
+          cat > /run/systemd/system/fxlab-store@.service <<'UNIT'
+          [Unit]
+          Description=Private fixture store request
+          [Service]
+          User=root
+          StandardInput=socket
+          StandardOutput=journal
+          ExecStart=/usr/bin/python3 -IB /opt/fxlab/fixture.py store
+          UMask=0077
+          ProtectSystem=strict
+          ProtectHome=yes
+          PrivateTmp=yes
+          PrivateNetwork=yes
+          NoNewPrivileges=yes
+          RestrictAddressFamilies=AF_UNIX
+          RuntimeMaxSec=45
+          ReadWritePaths=/etc/fxlab/outbox /var/lib/fxlab/switch
+          UNIT
+          cat > /run/systemd/system/fxlab-probe.socket <<'UNIT'
+          [Unit]
+          Description=Private fixture store socket
+          [Socket]
+          ListenStream=/run/fxlab-probe.sock
+          SocketUser=fxlab-reader
+          SocketMode=0600
+          Accept=yes
+          RemoveOnStop=yes
+          MaxConnections=2
+          UNIT
+          cat > /run/systemd/system/fxlab-probe@.service <<'UNIT'
+          [Unit]
+          Description=Private fixture store request
+          [Service]
+          User=root
+          StandardInput=socket
+          StandardOutput=journal
+          ExecStart=/usr/bin/python3 -IB /opt/fxlab/fixture.py match
+          UMask=0077
+          ProtectSystem=strict
+          ProtectHome=yes
+          PrivateTmp=yes
+          PrivateNetwork=yes
+          NoNewPrivileges=yes
+          RestrictAddressFamilies=AF_UNIX
+          RuntimeMaxSec=45
+          UNIT
+          cat > /run/systemd/system/fxlab-switch-close.service <<'UNIT'
+          [Unit]
+          Description=Close synthetic fixture switch
+          [Service]
+          Type=oneshot
+          User=root
+          UMask=0077
+          ProtectSystem=strict
+          ReadWritePaths=/etc/fxlab/switch
+          PrivateNetwork=yes
+          PrivateTmp=yes
+          ProtectHome=yes
+          RestrictAddressFamilies=AF_UNIX
+          NoNewPrivileges=yes
+          ExecStart=/usr/bin/python3 -IB /opt/fxlab/fixture.py close
+          UNIT
+          cat >/opt/fxlab/fixture.py <<'PYCODE'
+          import fcntl, os, pwd, socket, struct, sys
+          from pathlib import Path
+          mode=sys.argv[1]
+          switch=Path('/etc/fxlab/switch/switch')
+          marker=Path('/etc/fxlab/outbox/synthetic')
+          def uid(name): return pwd.getpwnam(name).pw_uid
+          def peer(sock): return struct.unpack('3i',sock.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))[1]
+          def exchange(path):
+              with socket.socket(socket.AF_UNIX) as s:
+                  s.settimeout(5);s.connect(path)
+                  assert peer(s)==0
+                  s.sendall(b'fixture\n')
+                  with s.makefile('rb') as r: return r.readline(32)
+          if mode=='wrong-peer':
+              assert os.geteuid()==0 and exchange('/run/fxlab-store.sock')==b'denied\n'
+          elif mode=='client':
+              assert os.geteuid()==uid('fxlab-client')
+              assert exchange('/run/fxlab-entry.sock')==sys.argv[2].encode()+b'\n'
+              try: exchange('/run/fxlab-store.sock')
+              except PermissionError: pass
+              else: raise AssertionError('cross-role connection')
+          elif mode=='reader':
+              assert os.geteuid()==uid('fxlab-reader')
+              assert any(f[4]=='/run/fxlab-mounted.sock' and 'ro' in f[5].split(',') for f in (line.split() for line in Path('/proc/self/mountinfo').read_text().splitlines()))
+              assert exchange('/run/fxlab-mounted.sock')==b'match\n'
+          elif mode=='close':
+              assert os.geteuid()==0
+              with open('/var/lib/fxlab/lock','rb') as l:
+                  fcntl.flock(l,fcntl.LOCK_EX);switch.write_text('closed\n')
+          else:
+              with socket.socket(fileno=os.dup(0)) as s:
+                  assert s.makefile('rb').readline(32)==b'fixture\n'
+                  if peer(s)!=uid({'front':'fxlab-client','store':'fxlab-relay','match':'fxlab-reader'}[mode]):
+                      s.sendall(b'denied\n')
+                      print('FXLAB_COMPLETED rejected',flush=True)
+                      sys.exit(0)
+                  assert os.geteuid()==(uid('fxlab-relay') if mode=='front' else 0)
+                  try: socket.socket(socket.AF_INET)
+                  except OSError: pass
+                  else: raise AssertionError('unexpected network access')
+                  if mode=='front':
+                      assert not os.access(switch,os.R_OK)
+                      reply=exchange('/run/fxlab-store.sock')
+                  elif mode=='match':
+                      assert not os.access(switch,os.W_OK)
+                      reply=b'match\n'
+                  else:
+                      with open('/var/lib/fxlab/lock','rb') as l:
+                          fcntl.flock(l,fcntl.LOCK_EX)
+                          if switch.read_text()=='open\n':
+                              if not marker.exists(): marker.write_bytes(b'synthetic')
+                              reply=b'ok\n'
+                          else: reply=b'closed\n'
+                  s.sendall(reply)
+                  print("FXLAB_COMPLETED "+mode,flush=True)
+          PYCODE
+          systemctl daemon-reload
+          systemctl start fxlab-store.socket fxlab-entry.socket fxlab-probe.socket
+          for spec in entry:fxlab-client store:fxlab-relay probe:fxlab-reader; do
+            test "$(stat -c '%U:%a' "/run/fxlab-${spec%:*}.sock")" = "${spec#*:}:600"
+          done
+          python3 -IB /opt/fxlab/fixture.py wrong-peer
+          test ! -e /etc/fxlab/outbox/synthetic
+          runuser -u fxlab-client -- python3 -IB /opt/fxlab/fixture.py client ok
+          systemd-run --quiet --wait --collect -p User=fxlab-reader -p PrivateNetwork=yes -p RestrictAddressFamilies=AF_UNIX -p BindReadOnlyPaths=/run/fxlab-probe.sock:/run/fxlab-mounted.sock /usr/bin/python3 -IB /opt/fxlab/fixture.py reader
+          systemctl start fxlab-switch-close.service
+          runuser -u fxlab-client -- python3 -IB /opt/fxlab/fixture.py client closed
+          test "$(cat /etc/fxlab/outbox/synthetic)" = synthetic
+          test "$(find /etc/fxlab/outbox -type f | wc -l)" = 1
+          # Wait for the activated children to exit and journald to consume their output.
+          deadline=$((SECONDS + 15))
+          while :; do
+            journalctl --sync
+            complete=1
+            for record in front:2 store:2 match:1 rejected:1; do
+              count=$(journalctl -b --no-pager -o cat --grep="^FXLAB_COMPLETED ${record%:*}$" | grep -cx "FXLAB_COMPLETED ${record%:*}" || true)
+              (( count <= ${record#*:} )) || exit 1
+              if (( count != ${record#*:} )); then complete=0; fi
+            done
+            children=$(systemctl list-units --state=active,activating,deactivating --plain --no-legend 'fxlab-*@*.service')
+            if [[ $complete == 1 && -z $children ]]; then break; fi
+            (( SECONDS < deadline )) || exit 1
+            sleep 0.2
+          done
+          test -z "$(systemctl list-units --plain --no-legend --state=failed 'fxlab*')"
+          FXROOT
