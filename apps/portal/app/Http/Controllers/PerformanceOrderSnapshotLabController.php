@@ -151,6 +151,25 @@ final class PerformanceOrderSnapshotLabController
             : [];
         $approvedChannelPlans=count(array_filter($channelPlans,
             static fn(array $item):bool=>($item['buyer_plan_approved']??false)===true));
+        // Draft visibility follows the exact current approval for that provider.
+        // The immutable plan ledger keeps its own campaign_draft_created=false;
+        // only this buyer/source projection reports the persisted next step.
+        $channelDrafts=[];
+        $storedChannelDrafts=$confirmed && $buyerApproved && $complete && $approvedChannelPlans>0
+            ? app(\App\Homologation\F423ChannelCampaignDraftStore::class)
+                ->read($owner,$id,(int)$order['revision'],$digest)
+            : [];
+        foreach($storedChannelDrafts as $provider=>$channelDraft) {
+            if(!isset($channels[$provider],$channelPlans[$provider])
+                || ($channelPlans[$provider]['buyer_plan_approved']??false)!==true
+                || ($channelDraft['provider']??null)!==$provider
+                || ($channelDraft['plan_fingerprint']??null)!==$channelPlans[$provider]['plan_fingerprint']) {
+                continue;
+            }
+            $channelDrafts[$provider]=$channelDraft;
+            $channels[$provider]['campaign_state']='internal_draft_unpublished';
+            $channelPlans[$provider]['campaign_draft_created']=true;
+        }
         // CI-only versioned diagnostic: never a draft, buyer plan approval
         // or Ads operation. Only from the already persisted Google decision.
         $googleOnly=count($channels)===1 && isset($channels['google_ads']);
@@ -169,6 +188,8 @@ final class PerformanceOrderSnapshotLabController
             $channels['google_ads']['campaign_state']='internal_draft_unpublished';
             $plan['campaign_draft_created']=true;
         }
+        $draftProviders=array_fill_keys(array_keys($channelDrafts),true);
+        if(is_array($draft)) $draftProviders['google_ads']=true;
         // Fixture dates are persisted independently of the unpublished draft.
         // Two complete, exact OFFLINE samples only; never Google analytics.
         $samples=is_array($draft)
@@ -192,6 +213,8 @@ final class PerformanceOrderSnapshotLabController
             'channel_plans'=>$channelPlans,
             'approved_channel_plans_count'=>$approvedChannelPlans,
             'channel_plans_approved'=>$channels!==[] && $approvedChannelPlans===count($channels),
+            'channel_campaign_drafts'=>$channelDrafts,
+            'channel_campaign_drafts_count'=>count($channelDrafts),
             'offline_improvement_simulation' => $offlineResult,
             'improvement_proposal' => $proposal,
             'monitoring_samples' => $samples,
@@ -199,7 +222,7 @@ final class PerformanceOrderSnapshotLabController
             'internal_campaign_draft' => $draft,
             'diagnostic_plan' => $plan,
             'plan_approved' => is_array($plan) && ($plan['buyer_plan_approved']??false)===true,
-            'campaign_drafts_created' => is_array($draft) ? 1 : 0,
+            'campaign_drafts_created' => count($draftProviders),
             'schema' => 'portal_f423_ci_authenticated_order_source_v1',
             'source' => 'ci_only_portal_customer_purchase_pg18',
             'order_id' => $order['id'],
@@ -215,6 +238,7 @@ final class PerformanceOrderSnapshotLabController
             'briefing_review_state' => $buyerApproved ? 'synthetic_buyer_approved' : 'not_approved',
             'approved_briefing_revision' => $buyerApproved ? $order['revision'] : null,
             'approved_briefing_sha256' => $buyerApproved ? $digest : null,
+            'approved_briefing' => $buyerApproved ? $briefing : null,
             'briefing_review_actor' => $buyerApproved ? $approval['approved_by'] : null,
             'channels' => $channels,
             'ready_channels_count' => $ready,

@@ -35,6 +35,7 @@ final class PerformanceChannelPlanLabController
                 'media_cents'=>$channel['media_cents'],
                 'decision_state'=>$channel['decision_state'],
                 'plan'=>$snapshot['channel_plans'][$provider]??null,
+                'draft'=>$snapshot['channel_campaign_drafts'][$provider]??null,
             ];
         }
         return response()->view('portal.preview.f423-channel-plans',[

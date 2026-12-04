@@ -203,8 +203,16 @@ with sync_playwright() as playwright:
 
     # Persist actual briefing submission via the real Portal HTTP form.
     # Submission is NOT an approval and must never mint a channel mandate.
+    draft_briefing = {
+        'business': 'Café Horizonte & Filhos',
+        'goal': 'Apresentar cafés especiais para pedidos online',
+        'audience': 'Pessoas que procuram "cafés especiais" & presentes',
+        'materials': 'Catálogo fictício <img src=x onerror="window.__f423Unsafe=1"> <script>window.__f423Unsafe=2</script>',
+    } if os.environ.get('F423_CHANNEL_DRAFTS') == '1' else None
     for field in ('business','goal','audience','materials'):
-        page.locator('[name='+field+']').fill('Conteudo ficticio F423 '+field)
+        page.locator('[name='+field+']').fill(
+            draft_briefing[field] if draft_briefing else 'Conteudo ficticio F423 '+field
+        )
     page.get_by_role('button',name='Salvar briefing de teste',exact=True).click()
     submitted = snapshot()
     assert submitted['purchase_state'] == 'synthetic_confirmed'

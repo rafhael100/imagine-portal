@@ -56,6 +56,28 @@ final class PerformanceS2SLabController
             ->header('Cache-Control','no-store, private');
     }
 
+    /** Persist a briefing-derived internal draft for one buyer-approved plan. */
+    public function persistChannelDraft(Request $request,string $id)
+    {
+        $company=$request->header('X-F423-Company','');
+        $this->verify($request,$id,(string)$company);
+        abort_unless(str_starts_with((string)$request->header('Content-Type',''),'application/json'),415);
+        abort_unless(strlen($request->getContent())<=16384,413);
+        $payload=json_decode($request->getContent(),true);
+        abort_unless(is_array($payload),422);
+        try {
+            $out=app(\App\Homologation\F423ChannelCampaignDraftStore::class)
+                ->persist((string)$company,$id,$payload);
+        } catch (\Throwable) {
+            error_log('F423 channel draft rejected');
+            abort(409,'O rascunho não corresponde ao plano aprovado deste canal.');
+        }
+        return response()->json(['schema'=>'f423_persisted_channel_campaign_draft_ci_v1',...$out,
+            'published'=>false,'ads_connected'=>false,'operational_enabled'=>false,
+            'ads_write_enabled'=>false,'billable'=>false])
+            ->header('Cache-Control','no-store, private');
+    }
+
     public function source(Request $request,string $id)
     {
         $company=$request->header('X-F423-Company','');

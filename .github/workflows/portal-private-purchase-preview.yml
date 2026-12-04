@@ -8,6 +8,7 @@ on:
       - 'apps/portal/app/Providers/PurchaseRehearsalServiceProvider.php'
       - 'apps/portal/app/Providers/FullPortalPreviewServiceProvider.php'
       - 'apps/portal/app/Http/Controllers/FullPortalPreviewController.php'
+      - 'apps/portal/app/Http/Controllers/Performance*LabController.php'
       - 'apps/portal/resources/views/portal/preview/**'
       - 'apps/portal/resources/views/portal/rehearsal/**'
       - 'apps/portal/tools/test_purchase_browser.py'
@@ -35,15 +36,15 @@ jobs:
         run: |
           test "$(git -C perf-f423 rev-parse HEAD)" = "33f3e86cdf5d7378ed17f9877addc407fe41db17"
           test -f perf-f423/tests/fixtures/SyntheticTwoChannelOrderReadiness.php
-      - name: Checkout exact Performance per-channel planner
+      - name: Checkout exact Performance per-channel planner and draft builder
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: rafhael100/imagine-performance-ai
-          ref: b34ed8f1b44fcc57ffa1021b2cfbe8ba2c1bddb3
+          ref: fba4c16f17b3df4b26af3544339ae9f3f4eb7f3c
           path: perf-channel
           persist-credentials: false
-      - name: Verify planner source matches the reviewed commit
-        run: test "$(git -C perf-channel rev-parse HEAD)" = "b34ed8f1b44fcc57ffa1021b2cfbe8ba2c1bddb3"
+      - name: Verify planner and draft source match the reviewed commit
+        run: test "$(git -C perf-channel rev-parse HEAD)" = "fba4c16f17b3df4b26af3544339ae9f3f4eb7f3c"
       - name: Build existing locked runtime from official base images
         run: docker build -f infra/development/portal-auth/Dockerfile -t imagine-portal-private-auth:local .
       - name: Build isolated purchase application before generating private files
@@ -84,6 +85,10 @@ jobs:
           docker compose -f compose.yaml -f compose.ci.yaml run --rm -T --no-deps \
             --entrypoint php application f423-channel-plan-preflight.php
           docker compose exec -T database psql -v ON_ERROR_STOP=1 -U postgres -d portal_purchase_rehearsal < f423-channel-plan-schema.sql
+          # Per-channel drafts remain tied to their own exact buyer approval.
+          docker compose -f compose.yaml -f compose.ci.yaml run --rm -T --no-deps \
+            --entrypoint php application f423-channel-internal-draft-preflight.php
+          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U postgres -d portal_purchase_rehearsal < f423-channel-internal-draft-schema.sql
           # Strictly AFTER a fresh effective Laravel and TCP PG18 disposable
           # destination attestation, create ONLY an immutable internal draft.
           docker compose -f compose.yaml -f compose.ci.yaml run --rm -T --no-deps \
@@ -456,20 +461,21 @@ jobs:
               assert hashlib.sha256(data).hexdigest()==item['sha256']
           print('PASS 5 synthetic customer/admin screenshots with SHA256 checks')
           PY
-      - name: Independent Google and Meta buyer plans on a new persisted order
+      - name: Independent Google and Meta approved plans and detailed internal drafts
         env:
           PORTAL_CHANNEL_PLAN_SHOTS_DIR: ${{ runner.temp }}/portal-channel-plan-shots
+          F423_CHANNEL_DRAFTS: '1'
         run: |
           set -euo pipefail
           # A new purchase keeps the historical blocked-Meta and Google-only
           # regression orders untouched. Provider callbacks remain injected.
           /tmp/private-purchase-browser/bin/python apps/portal/ops/private-purchase/test_sandbox_performance_activation.py
           /tmp/private-purchase-browser/bin/python apps/portal/ops/private-purchase/test_f423_channel_plans.py
-          echo 'PASS two-channel planning: same purchase, separate approvals, immutable replay, restart readback and stale revision denial; synthetic only' >> "$GITHUB_STEP_SUMMARY"
-      - name: Preserve synthetic channel-plan screenshots
+          echo 'PASS two-channel plans and drafts: separate approvals, briefing-derived previews, immutable replay, restart readback and stale revision denial; synthetic only' >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve synthetic channel-plan and campaign-draft screenshots
         uses: actions/upload-artifact@v5
         with:
-          name: imagine-performance-channel-plans
+          name: imagine-performance-channel-plans-and-drafts
           path: ${{ runner.temp }}/portal-channel-plan-shots/
           if-no-files-found: error
           retention-days: 7
