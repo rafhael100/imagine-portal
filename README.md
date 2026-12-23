@@ -43,6 +43,7 @@ Abra `http://127.0.0.1:4173/portal`. O envio SMTP usa Nodemailer; instale as dep
 
 ## Documentação
 
+- [Imagine Social e Operador de Voz — decisões e integração](docs/SOCIAL-E-VOZ-REFERENCIAS.md).
 - [Instalação e operação](INSTALACAO-CPANEL.md).
 - [Verificação e limites dos testes](TESTES.md).
 - [Regras comerciais e arquitetura](docs/PROJETO.md).
