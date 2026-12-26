@@ -1,0 +1,9 @@
+.lv{margin:20px 0;padding:23px;background:white;border:1px solid #e5dfd6;border-top:4px solid #f9941d;border-radius:16px;color:#272522;overflow-wrap:anywhere;break-inside:avoid}
+.lv .lvhead,.lv .lvline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.lvhead span{font-size:12px;letter-spacing:.08em;color:#934701;font-weight:780}.lvhead b,.lvinfo{font-size:13px;color:#655444}.lvhead b{padding:4px 9px;background:#fff2df;border-radius:6px}
+.lv h3{font-size:23px;letter-spacing:-.03em;margin:8px 0}.lv p{font-size:14px;color:#5e5952;margin:8px 0}.lvstats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:18px 0;background:#faf7f3;border-radius:12px;gap:10px;padding:15px}.lvstats strong{display:block;font-size:24px;line-height:1.4;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.lv small{font-size:13px;line-height:1.3;color:#625e59;display:block}.lvline,.lvsource{border-top:1px solid #e9e4de;padding:14px 0}.lvline div:nth-child(2){font-size:14px}
+.lvinfo{border-top:1px solid #e9e4de;padding-top:16px;margin-top:10px;font-weight:700}.lv>button{margin:5px}.lvsource input{width:100%;background:#faf7f3;color:#2c2926}
+@media(max-width:1140px){.lvstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.lv{padding:15px}.lvstats{grid-template-columns:repeat(2,minmax(0,1fr))}.lv h3{font-size:20px}.lv button{max-width:100%;white-space:normal}}
+@media print{.lvsource,.lv button{display:none}.lvstats{grid-template-columns:repeat(6,1fr)}}
