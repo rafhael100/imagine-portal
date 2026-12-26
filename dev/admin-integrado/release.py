@@ -11,7 +11,7 @@ HERE=Path(__file__).resolve().parent
 OPS=Path('/var/lib/imagine-ops')
 PREVIOUS='5c7c69374bb0d91be9cba93fcb7f3bd74cba62b52d4a13f46d04470fc88633a2'
 FILES={
-    "interface.py": "6908b8dbc04f9f26a7636a2d0ebe627a1bd0c923266c25513f3ab7e31b21043f",
+    "interface.py": "5719ef8497d4e5f58c1dba50fc21a8a7f46afce5df3a3c06550090d9c293895a",
     "central.css": "49cfd94609d4fa3db18a63b8d51c893cff9d78441541a36d069694ec0abe838b",
     "agents.css": "cc340c7bec4350db275620c1987d5dd2e28d050c35a0e6a3ed31c8642249e1ee",
     "brand.css": "528bdf76b3d46bae71243019bd0052b8c6db2248317aa680c2258c94ac0fcb5c",

@@ -3,7 +3,7 @@
 
 def once(text, old, new):
     if text.count(old) != 1:
-        raise ValueError("Referência de interface divergente: " + old[:56])
+        raise ValueError("Referência de interface divergente (%s): " % text.count(old) + old[:56])
     return text.replace(old, new, 1)
 
 
@@ -27,12 +27,12 @@ def admin(page, css, logo, face):
     # A navegação continua sendo montada pelos filtros de acesso do próprio Admin.
     page = theme(page, css)
     page = page.replace('name="theme-color" content="#18253a"', 'name="theme-color" content="#f9941d"')
-    page = once(page, '<div class="mark">imagine<i>.</i><span>ADMIN</span></div>',
-                '<div class="mark">'+brand(logo)+'<span>Administração</span></div>')
+    # Não tocar em mark.replace('ADMIN','SITES') da área de cliente.
+    staff_mark = '<div class="mark">'+brand(logo)+'<span>Administração</span></div>'
     # Mantém o formulário, os desafios, o convite e a recuperação da versão instalada.
     start = page.index('<div class="left">${mark}')
     end = page.index('<section class="signin">', start)
-    page = page[:start]+'''<div class="left">${mark}<div class="intro">
+    page = page[:start]+'<div class="left">'+staff_mark+'''<div class="intro">
       <span class="tiny">Equipe Imagine</span>
       <h1>Uma conta.<br>Todos os seus <em>projetos.</em></h1>
       <p>Acesse as ferramentas da sua equipe e acompanhe as entregas de cada projeto.</p>
@@ -40,7 +40,9 @@ def admin(page, css, logo, face):
     page = once(page,'Use sua conta da equipe Imagine. Para o titular, a senha e o autenticador são os da administração do WhatsApp.',
                 'Use seu e-mail de equipe e o código de seis dígitos do autenticador. O titular usa os mesmos dados da administração do WhatsApp.')
     page = once(page,'Acesso anterior dos Agentes','Acesso técnico dos Agentes')
-    page = once(page,'<div class="layout"><aside>', '''<div class="layout" data-admin-ui="${client49||review50?'preview':'staff'}"><aside>''')
+    page = once(page,'<div class="layout"><aside>${mark}',
+                '''<div class="layout" data-admin-ui="${client49||review50?'preview':'staff'}"><aside>''' +
+                """${client49||review50?mark:'""" + staff_mark + """'}""")
     # O painel, o seletor de projeto e os resumos de módulos têm a mesma origem.
     page = once(page, 'Escolha um projeto para administrar.',
                 'Abra um projeto para consultar pendências e acompanhar a equipe.')
@@ -75,6 +77,8 @@ if(staff26)document.documentElement.classList.add('im-ops');
                 "el.innerHTML=filtered26(screen==='sources'?'source':'ticket');imFilters();")
     page = once(page, """`<div class="stats26">${groups.map""",
                 """`${staff26?imQueueGuide():''}<div class="stats26">${groups.map""")
+    page = once(page, """</b>${label}`,'',key)).join('')}</div>""",
+                """</b>${label}`,'',key,'aria-pressed="false"')).join('')}</div>""")
     page = once(page,"""${btn('ticket26','Acompanhar','outline',x.id)}""",
                 """${staff26?imNext(x,true):''}${btn('ticket26','Acompanhar','outline',x.id)}""")
     page = once(page, '<div class="layout reverse"><section class="panel"><h2>Histórico</h2>',

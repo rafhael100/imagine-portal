@@ -4,13 +4,13 @@ import os,sys,hashlib,re,subprocess,json
 
 ROOT=Path(__file__).resolve().parent
 FILES={
-    "interface.py": "6908b8dbc04f9f26a7636a2d0ebe627a1bd0c923266c25513f3ab7e31b21043f",
+    "interface.py": "5719ef8497d4e5f58c1dba50fc21a8a7f46afce5df3a3c06550090d9c293895a",
     "central.css": "49cfd94609d4fa3db18a63b8d51c893cff9d78441541a36d069694ec0abe838b",
     "agents.css": "cc340c7bec4350db275620c1987d5dd2e28d050c35a0e6a3ed31c8642249e1ee",
     "brand.css": "528bdf76b3d46bae71243019bd0052b8c6db2248317aa680c2258c94ac0fcb5c",
     "queue.js": "53596548b277aacc4692acc813e93073a881cd8554c9e25bd3749bba897f6bd0",
     "build.py": "e1b6f1e655d0bd9b7aa038849ce29ee6eb74181f05c754b351a394d54214f3da",
-    "release.py": "e3f604b221e649517d2d8c341add62f01464875d4ceffe61b28a254cdd9f01e1",
+    "release.py": "9c73c91409ff21713e41343aff87d44d7781ac78acd328432259f3597ce5e16b",
     "test_queue.cjs": "74f64e0a54278f5493ebdb00d1a8b7a095d758d646ce8e48a7c34c11bc305b63",
     "browser.cjs": "cc1858b2560ae145d82433d97bbebd8eed91a51b6e00eef4f55958d895f8c527"
 }  # preenchido na revisão
