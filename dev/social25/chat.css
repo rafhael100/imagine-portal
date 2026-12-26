@@ -1,0 +1,116 @@
+/* Atendimento · estilos limitados à conversa e à pauta */
+.support25{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(300px,1fr);align-items:start;gap:21px;margin:18px 0 0}
+.support25 :is(h2,h3,p),.plan25 p{margin:0}
+.support25 :is(h2,h3){line-height:1.3}
+.support25 h2{font-size:19px}
+.support25 :is(.talk25,.right25>section){min-width:0;background:#fff;border:1px solid #e3e1db;border-radius:19px;box-shadow:0 3px 6px #38220903}
+.talk25{overflow:hidden}
+.head25,.pin25,.pinTitle25,.write25,.ideas25,.who25,.tip25,.query25,.quick25 a,.hint25,.doc25 b,.part25,.day25,.step25{display:flex;align-items:center;gap:11px}
+.talk25>.head25{padding:20px 23px}
+.head25 small{margin-top:3px}
+.mark25,.paper25{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;flex:none;background:#fff0db;color:#924a06}
+.mark25 svg,.paper25 svg{width:22px;height:22px}
+.look25{margin-left:auto}
+.pin25{margin:0 21px 18px;border:1px solid #f0d4b1;justify-content:space-between;background:linear-gradient(105deg,#fff4df,#fffbf6);border-radius:15px;padding:15px 17px}
+.paper25{background:white;color:#a95103;border:1px solid #f0dab6}
+.pin25 b{font-size:16px;letter-spacing:-.35px}
+.pin25 .see25{color:#fff;background:#272522;border-color:#272522}
+.pin25 .see25:hover{background:#423528}
+.pin25 small{color:#695136;margin-top:2px}
+.query25{padding:0 20px 14px}
+.query25[hidden]{display:none!important}
+.support25 .log25{background:#f8f8f6;padding:12px 22px;max-height:560px;height:clamp(255px,calc(100dvh - 599px),495px);overflow:auto;scrollbar-width:thin;border-block:1px solid #edeae5}
+.day25{font-size:12px;color:#706c63;font-weight:550;justify-content:center;padding:7px 0}
+.day25:before,.day25:after{content:'';flex:1;height:1px;background:#e6e4df}
+.message25{display:flex;justify-content:flex-start;margin:10px 0}
+.message25.own25{justify-content:flex-end}
+.bubble25{max-width:86%;padding:12px 16px;background:white;border:1px solid #e7e5de;border-radius:4px 16px 16px 16px;line-height:1.5;font-size:14px;min-width:0}
+.own25 .bubble25{border-radius:16px 4px 16px 16px;background:#fff1d9;border-color:#f3d8ad}
+.who25{gap:18px;color:#716b61;justify-content:space-between;font-size:11.5px;margin-bottom:5px}
+.who25 b{font-size:12px;color:#5e5549}
+.words25{white-space:pre-wrap;overflow-wrap:anywhere}
+.doc25{display:grid;justify-items:start;gap:5px}
+.doc25 b{gap:7px}.doc25 b svg{width:16px;color:#a85206}
+.doc25 span{font-size:13px;color:#665c4c}
+.doc25 button,.ideas25 button,.part25 button{min-height:35px;padding:7px 10px;font-size:13px}
+.doc25 button{margin-top:5px}
+.doc25 button svg,.quick25 a svg:last-child{width:16px}
+.empty25,.read25{padding:32px 16px;text-align:center}
+.empty25{display:grid;justify-items:center;align-content:center;gap:7px;height:100%}
+.empty25 p{max-width:390px;font-size:14px}
+.support25 .compose25{padding:15px 21px;margin:0}
+.ideas25{gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.ideas25 button{border-radius:18px;min-height:32px;font-weight:550;font-size:12px;color:#5f584d}
+.write25{padding:8px 10px 8px 14px;border:1px solid #dcd8d0;border-radius:14px;align-items:flex-end}
+.write25:focus-within{outline:2px solid #ed9227}
+.compose25 .write25 textarea{padding:5px 0;min-height:51px;max-height:200px;border:0;border-radius:0;outline:none;resize:vertical;line-height:1.5;font-size:15px;font-weight:400;display:block;margin:0;box-shadow:none}
+.compose25 .main{flex:none;background:#f9941d;min-height:42px}
+.compose25 .main:disabled{cursor:default;opacity:.72}
+.hint25{margin-top:8px;justify-content:space-between;align-items:flex-start}
+.hint25 small{font-size:11.5px}.hint25 small:last-child{white-space:nowrap}
+.right25{display:grid;gap:16px;min-width:0}
+.next25{padding:22px 23px}
+.next25 .head25{gap:9px;margin-bottom:14px}
+.next25 .head25 svg{color:#a75505}
+.next25 h3{margin:8px 0;font-size:16px}
+.next25 p,.tip25 p{font-size:13px;line-height:1.5}
+.next25 .btn{margin-top:16px;width:100%;font-size:14px;background:#fff8eb;border-color:#f2d2ad}
+.steps25{margin:16px 0 10px}
+.step25{padding:0 0 15px 23px;position:relative;align-items:start}
+.step25:last-child{padding-bottom:2px}
+.step25:not(:last-child):before{content:'';width:2px;background:#f5dfc4;position:absolute;inset:11px auto -8px 5px}
+.step25:after{content:'';position:absolute;top:5px;left:0;width:12px;height:12px;background:#fff;border:3px solid #ed8c17;box-sizing:border-box;border-radius:100%}
+.step25:first-child:after{background:#ed8c17;box-shadow:0 0 0 4px #fff2dd}
+.step25 b{font-size:15px}.next25 .attention25{margin-top:8px;color:#933609}
+.quick25{padding:0 20px 9px}
+.tip25{padding:15px 17px;margin:0 -20px 6px;gap:11px;background:#282621;color:white;border-radius:18px 18px 0 0}
+.tip25 span{flex:0 0 57px;height:69px;background:var(--im-face105) center/contain no-repeat}
+.tip25 h3{color:#ffc16e;font-size:14px}.tip25 p{margin-top:3px;color:#fff}
+.quick25 a{gap:9px;padding:12px 1px;font-weight:630;font-size:14px;color:#35332f;border-bottom:1px solid #eceae6}
+.quick25 a:last-child{border:0}.quick25 a:hover{color:#8f4b00}
+.quick25 a svg:last-child{margin-left:auto}
+.support25 :is(a,button,summary,.log25):focus-visible,.plan25 :is(button,summary):focus-visible{outline:3px solid #ad5a08;outline-offset:-3px}
+.bubble25 summary,.plan25 summary{cursor:pointer;color:#76511e;font-size:14px;padding:5px 0}
+.bubble25 details[open] summary{margin-bottom:8px}
+dialog:has(.plan25){width:min(790px,96vw);max-width:96vw}
+.plan25{clear:both}
+.plan25 p{font-size:14px;margin-top:8px}
+.filter25{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:12px;margin:17px 0 11px}
+.filter25 label{font-size:13px;margin:0;min-width:0}
+.filter25 :is(input,select){font-size:14px;font-weight:400;height:43px;padding:8px 10px;margin-top:5px}
+.days25{overflow:auto;max-height:41dvh;margin:10px 0 14px;border-block:1px solid #e7e5df}
+.part25{gap:15px;padding:14px 2px;border-bottom:1px solid #eeeae6;font-size:14px}
+.part25:last-child{border:none}
+.date25{display:grid;place-items:center;flex:none;background:#fff2da;color:#824800;font-size:11px;text-transform:uppercase;border-radius:11px;width:49px;height:53px;align-content:center}
+.date25 b{font-size:18px;line-height:1.14}
+.part25 small span{display:inline-block;margin:4px 5px 0 0;font-size:11px;background:#f3f3f0;border-radius:6px;padding:3px 6px}
+.part25 button{margin-left:auto}
+.plan25 .words25{font-size:14px;padding:13px;background:#f8f7f5;border-radius:11px}
+@media(max-width:1160px){
+ .support25{gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(263px,1fr)}
+ .pin25{flex-wrap:wrap;gap:10px;padding:13px;margin:0 14px 14px}
+ .talk25>.head25,.support25 .compose25,.next25{padding:16px}
+ .support25 .log25{padding:12px 15px}
+ .support25 .look25{padding:9px}.look25 svg{display:none}
+ .mark25{display:none}.pinTitle25{gap:10px}.pin25 .see25{min-height:35px;font-size:13px;padding:7px 10px}
+}
+@media(max-width:1020px){
+ .support25{grid-template-columns:minmax(0,1fr)}
+ .right25{grid-template-columns:1fr 1fr}
+ .support25 .log25{height:clamp(250px,39dvh,430px)}
+}
+@media(max-width:650px){
+ .support25{margin-top:10px}.right25{grid-template-columns:minmax(0,1fr)}
+ .support25 h2{font-size:17px}.talk25>.head25{padding:14px;gap:6px;justify-content:space-between}.talk25 .head25 small{font-size:11px}.talk25 .look25{font-size:12px;min-height:36px}
+ .pin25{margin:0 11px 12px;gap:8px}.pin25 .see25{width:100%}.pin25 b{font-size:15px}
+ .support25 .log25{padding:7px 10px;min-height:210px;height:33dvh}.bubble25{max-width:94%;padding:9px 12px}
+ .ideas25{gap:5px}.ideas25 button{padding:6px 9px;font-size:11.5px}
+ .support25 .compose25{padding:12px}
+ .compose25 .write25 textarea,.filter25 :is(input,select){font-size:16px}
+ .write25{gap:6px;padding:7px 8px}.write25 .main{font-size:13px;padding:9px 10px}.write25 .main svg{display:none}
+ .filter25{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.filter25 label:first-child{grid-column:1/-1}
+ .part25{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 10px;padding:11px 2px}
+ .part25 button{grid-column:2;margin:0;justify-self:start}
+ .days25{max-height:47dvh}
+}
+.doc25 p{font-size:14px;line-height:1.45;max-width:55ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
