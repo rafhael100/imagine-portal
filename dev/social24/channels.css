@@ -1,0 +1,117 @@
+/* Redes sociais · Social Dev */
+.net24{margin:18px 0 0}
+.net24 :is(h2,h3,p,dl,dd){margin:0}
+.net24 h2{font-size:21px;line-height:1.26}
+.top24{display:grid;grid-template-columns:minmax(0,1.4fr) auto auto;gap:24px;align-items:center;position:relative;overflow:hidden;background:linear-gradient(118deg,#282622 55%,#372d24 100%);border-radius:19px;color:white;padding:23px 25px}
+.guide24,.metrics24,.actions24,.heading24,.bar24,.ig24,.dest24,.status24,.facts24>div{display:flex;align-items:center;gap:12px}
+.guide24{gap:18px}
+.face24{display:block;flex:0 0 85px;height:99px;background:var(--im-face105) center/contain no-repeat}
+[data-social-panel] .guide24 small{display:block;color:#ffb85e;font-size:11px;letter-spacing:.13em;font-weight:720}
+.guide24 h2{margin:6px 0;color:white}
+[data-social-panel] .guide24 p{color:#e6e1db;font-size:14px;max-width:52ch}
+.metrics24{gap:20px;align-items:flex-start}
+.metrics24>div{display:grid;gap:5px;border-left:1px solid #ffffff36;padding-left:16px}
+.metrics24 b{font-size:16px;font-variant-numeric:tabular-nums}
+[data-social-panel] .metrics24 small{color:#d6cfc3;font-size:12px}
+.net24 .actions24{flex-wrap:wrap;gap:9px}
+.top24 .actions24{flex-direction:column;gap:4px}
+.net24 .text24{border:0;padding:8px 6px;background:transparent;font-size:13px;color:#864505;min-height:37px}
+.net24 .text24:hover{text-decoration:underline}
+.net24 .top24 .text24{color:#ffd5a1}
+.bar24{justify-content:space-between;margin:24px 0 14px;flex-wrap:wrap;gap:5px}
+.net24 small{display:block;font-size:13px;line-height:1.5}
+.tiles24{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tile24,.picker24,.net24 .rules24{border:1px solid var(--line);border-radius:18px;background:#fff;min-width:0;padding:clamp(18px,1.8vw,26px)}
+.tile24{display:flex;flex-direction:column;gap:14px}
+.symbol24{display:inline-grid;place-items:center;border-radius:15px;width:49px;height:49px;flex:none;font-weight:800;font-size:32px;line-height:1;color:#fff}
+.symbol24 svg{display:block;width:70%;height:70%;stroke:none;stroke-linecap:butt}
+.symbol24.facebook{background:#1877f2}
+.symbol24.instagram{background:radial-gradient(circle at 25% 112%,#ffd966 3%,#ff7139 26%,#e72d58 46%,#bd1998 66%,#6247d8 97%)}
+.symbol24.linkedin{background:#0a66c2;font-family:Arial,sans-serif;letter-spacing:-.035em}
+.symbol24.google{border:1px solid var(--line);background:#fff}
+.heading24{gap:14px}
+.heading24 h3{font-size:19px;letter-spacing:-.032em;line-height:1.25}
+.status24{font-size:12px;gap:6px;font-weight:650;color:#655b51;margin-top:4px}
+.status24 i{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.status24.ok{color:#116341}
+.status24.wait{color:#954600}
+.net24 .tile24>p{color:#59554f;line-height:1.55;min-height:3.1em;font-size:14px}
+.facts24,.help24{border-radius:12px;padding:12px 14px;background:#f8f7f4;font-size:14px;display:grid;gap:6px}
+.facts24>div{justify-content:space-between;gap:14px;align-items:baseline}
+.facts24 dt{color:#635c54;font-size:13px}
+.facts24 dd{font-weight:620;text-align:right;font-variant-numeric:tabular-nums}
+.help24 span{color:#5d5852;font-size:13px}
+.tile24 .actions24{margin-top:auto}
+.net24 .tile24>small{border-top:1px solid var(--line);padding-top:12px}
+.picker24{margin:18px 0;scroll-margin-top:75px}
+.picker24>p{margin:8px 0 14px}
+.dest24{margin:8px 0;border-radius:13px;border:1px solid var(--line);padding:14px;display:grid;grid-template-columns:auto 1.25fr 1fr .7fr;gap:12px}
+.dest24.current24{background:#fff9f0;border-color:#f1cf9e}
+.dest24 .symbol24{width:32px;height:32px;border-radius:10px}
+.dest24 .tail24{justify-self:end}
+.dest24 .status24{margin:0}
+.ig24{font-weight:600;gap:9px}
+.ig24 small{font-weight:400}
+.picker24 .actions24{margin-top:17px}
+.net24 .warn24{border-color:transparent;color:#993621;background:transparent}
+.net24 .warn24:hover{background:#fff2ed}
+.net24 .rules24 summary{color:var(--ink);font-size:16px}
+.rules24 li,.guideList24 li{margin:14px 0}
+.rules24 .btn{margin-top:12px}
+.guideList24{padding-left:21px}
+.guideList24 li::marker{color:#a84e00;font-weight:700}
+.guideList24 li p{margin-top:5px}
+@media(max-width:1450px){
+ .top24{grid-template-columns:minmax(0,1fr) auto;gap:16px}
+ .guide24{grid-row:span 2}
+ .metrics24>div{border:0;padding:0}
+ .top24 .actions24{flex-direction:row}
+}
+@media(max-width:1140px){
+ .face24{flex-basis:65px}
+ .top24{grid-template-columns:minmax(0,1fr)}
+ .guide24{grid-row:auto}
+ .metrics24{border-top:1px solid #ffffff36;padding-top:14px;gap:28px}
+ .dest24{grid-template-columns:auto minmax(0,1fr) auto}
+ .ig24{grid-column:2}
+ .tail24{grid-column:3;grid-row:1/3}
+ .facts24>div{flex-direction:column;gap:2px}
+ .facts24 dd{text-align:left}
+}
+@media(max-width:750px){
+ .tiles24{grid-template-columns:1fr;gap:12px}
+ .top24{padding:19px}
+ .guide24{align-items:flex-start;gap:12px}
+ .guide24 h2{font-size:19px}
+ .face24{flex-basis:59px;height:72px}
+ .metrics24 b{font-size:14px}
+ .metrics24{gap:15px;justify-content:space-between}
+ .tile24{gap:12px}
+ .net24 .tile24>p{min-height:auto}
+ .facts24>div{flex-direction:row;gap:10px}
+ .facts24 dd{text-align:right}
+ .bar24{margin-top:20px}
+}
+@media(max-width:570px){
+ .top24 .actions24{flex-direction:column;align-items:stretch}
+ .heading24 h3{font-size:18px}
+ .symbol24{width:43px;height:43px;border-radius:12px}
+ .dest24{grid-template-columns:auto minmax(0,1fr);padding:12px;gap:8px}
+ .dest24 .ig24,.dest24 .tail24{grid-column:1/-1;grid-row:auto;justify-self:start}
+ .facts24>div{display:grid;grid-template-columns:minmax(76px,.7fr) minmax(0,1fr);gap:5px}
+ .facts24 dd{font-size:13px}
+ .actions24 button,.actions24 .btn{font-size:13px;padding:9px 10px}
+ .net24 .tile24>small{font-size:12px}
+}
+@media(max-width:370px){
+ .metrics24{flex-wrap:wrap;gap:10px}
+ .metrics24>div{gap:0}
+ .face24{flex-basis:44px;height:59px}
+ .facts24>div{display:block}
+ .facts24 dd{text-align:left}
+}
+
+.net24 .recent24{margin:22px 0 10px;font-size:17px}
+dialog .net24>p{margin:18px 0;font-size:14px}
+.net24 :is(dd,.dest24 b,.ig24,.line,.help24,.heading24){min-width:0;overflow-wrap:anywhere}
+.net24 .actions24 button:focus-visible,.net24 summary:focus-visible{outline:3px solid #af5700;outline-offset:3px}
