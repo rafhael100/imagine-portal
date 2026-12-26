@@ -110,8 +110,11 @@ def run(action):
         verified(old/name,sig)
     sys.path.insert(0,str(old))
     from integrate import integrate as whatsapp
-    sys.path.insert(0,str(HERE))
-    from build import integrate
+    # O instalador anterior importa um módulo homônimo. Usar o conteúdo
+    # verificado sem mudar o caminho de busca nem o cache de módulos.
+    builder={'__file__':str(HERE/'build.py'),'__name__':'admin_builder2612'}
+    exec(verified(HERE/'build.py',FILES['build.py']),builder)
+    integrate=builder['integrate']
     op=trusted(OPS/'cliente106')/'release106.py'
     prefix,divider,_=verified(op,before['R106']).decode().rpartition("with (x.D/'lock').open")
     check(divider and 'def new106(' in prefix,'Base de operações')

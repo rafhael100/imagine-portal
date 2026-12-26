@@ -10,7 +10,7 @@ FILES={
     "brand.css": "528bdf76b3d46bae71243019bd0052b8c6db2248317aa680c2258c94ac0fcb5c",
     "queue.js": "53596548b277aacc4692acc813e93073a881cd8554c9e25bd3749bba897f6bd0",
     "build.py": "e1b6f1e655d0bd9b7aa038849ce29ee6eb74181f05c754b351a394d54214f3da",
-    "release.py": "9c73c91409ff21713e41343aff87d44d7781ac78acd328432259f3597ce5e16b",
+    "release.py": "3580d00ec119f4e17b34a4a00c912d55479d4bd5dcea70e751112748f956e501",
     "test_queue.cjs": "74f64e0a54278f5493ebdb00d1a8b7a095d758d646ce8e48a7c34c11bc305b63",
     "browser.cjs": "cc1858b2560ae145d82433d97bbebd8eed91a51b6e00eef4f55958d895f8c527"
 }  # preenchido na revisão
