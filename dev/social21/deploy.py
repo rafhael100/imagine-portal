@@ -39,7 +39,7 @@ def probeBridge21(code):
         script=php.replace('$svc=$argv[1];',"$svc='"+svc+"';").replace(entry,entry.replace('fgets(STDIN,8192)',"'"+inp+"'"))
         script=script.split("if($op==='admin48.notices106'){",1)[0]+r"""
         throw new \RuntimeException();
-        }}catch(\Throwable $e){
+        }catch(\Throwable $e){
            $where=$e->getTrace()[0]['line']??0;
            echo json_encode([get_class($e),$e->getLine(),$where]);
         }
