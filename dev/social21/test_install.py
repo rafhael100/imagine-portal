@@ -13,8 +13,13 @@ with TemporaryDirectory() as tmp:
     D.mkdir()
     original=D.parent/'v1.py'
     integrate=lambda b:b+b'\n# vitrine isolada\n'
-    api=Path('../valor/qa/candidate.py').read_bytes()+b'\nif False:\n        init74()\n'
+    startup=b'    if not PROD56:\n        init74();init75()\n'
+    api=Path('../valor/qa/candidate.py').read_bytes()+b'\nif False:\n'+startup
     body=b"<?php\n if($op==='admin48.notices106'){exit;}\n"
+    for candidate in (api.replace(startup,b'        init74()\n'),api+startup,api+b'        timerV2()\n'):
+        try:assemble2(candidate,body,pV2,True)
+        except ValueError:pass
+        else:raise AssertionError('Inicialização ausente ou duplicada')
     (D.parent/'api.before').write_bytes(api)
     (D.parent/'social838.before').write_bytes(api)
     (D/'api.py.before').write_bytes(api)
@@ -29,6 +34,7 @@ with TemporaryDirectory() as tmp:
     real=time.sleep;time.sleep=lambda _:None
     for active in [False,True]:
         old,new=versions2(active)
+        assert new[0].count(startup+b'        timerV2()\n')==1
         assert ((b'pipelineV2' in new[1])==active)
         release2('plan',active)
         def http2():raise ConnectionError()

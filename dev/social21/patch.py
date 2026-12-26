@@ -36,7 +36,10 @@ def assemble2(raw,bridge,parts,enabled=False):
     s=raw.decode()
     ext=parts['helpers']+'\nenabledV2='+repr(enabled)+'\n'+parts['flow']+'\nPAGE74=render2(PAGE74,'+repr(parts['js'])+','+repr(parts['css'])+')\n'
     s=once2(s,'class Endpoint(BaseHTTPRequestHandler):',"if not PROD56 and ENV56=='dev':\n"+'\n'.join('    '+z for z in ext.splitlines())+'\nclass Endpoint(BaseHTTPRequestHandler):')
-    s=once2(s,'        init74()\n','        init74()\n        timerV2()\n')
+    # A Conta Dev inicializa os dois módulos no mesmo bloco antes dos workers.
+    startup='    if not PROD56:\n        init74();init75()\n'
+    if '        timerV2()\n' in s:raise ValueError('Rotina do piloto já instalada')
+    s=once2(s,startup,startup+'        timerV2()\n')
     compile(s,'social2.py','exec')
     a=bridge.decode()
     if enabled:
