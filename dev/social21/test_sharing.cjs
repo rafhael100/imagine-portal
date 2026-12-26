@@ -29,6 +29,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),crypto=require('cryp
  const admin=role==='admin';
  await p.goto('https://local.invalid/social/#'+(admin?'post-'+id:'review'));
  await p.locator(admin?'[data-a=waPreview]':'[data-a=waPair]').click();
+ if(!admin)await p.locator('dialog [name=mobile]').fill('11989871234');
  await p.locator('dialog [name=confirm]').check();
  await p.locator('dialog .main').click();
  if(admin)await p.locator('[data-a=waCopy]').waitFor();

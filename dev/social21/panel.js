@@ -3,6 +3,7 @@ function labPanel2(){
  const live=Object.values(f.sources).filter(r=>r.status==='active').length;
  const data=Object.entries(f.stats[month]||{}),sum=k=>data.reduce((s,[,r])=>s+r[k],0);
  const noteStatus={off:'Desligada',waiting:'Aguardando uma fonte ativa',idle:'Aguardando primeira verificação',ok:'Sincronização concluída',retry:'Nova tentativa automática',whatsapp:'WhatsApp indisponível',crm:'CRM indisponível',limit:'Limite do piloto atingido'};
+ noteStatus.pairing='Vincule o celular de teste em Aprovações';
  const message=!f.enabled?'A conexão do piloto ainda não está habilitada.':!live?'O código de cada rede começa a valer quando a equipe confirma a publicação na Meta.':f.status==='limit'?'Confira a capacidade do CRM antes de adicionar outras oportunidades.':f.status==='ok'?'As etapas acompanham o Kanban do CRM. Atualize a página para consultar as mudanças.':'A consulta roda a cada 90 segundos. A última leitura válida permanece visível.';
  const totals=[['Conversas',sum('total')],['Em qualificação',sum('new')],['Qualificadas',sum('qualified')],['Em proposta',sum('proposal')],['Ganhas',sum('won')],['Perdidas',sum('lost')]];
  const conversion=data.length?'<p>Conversão em vendas · <b>'+svPercent(sum('won'),sum('total'))+'</b> das conversas do piloto</p>':'';

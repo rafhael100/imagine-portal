@@ -6,7 +6,9 @@ function socialSourcesV2($db,string $org,string $channel,int $clock,array $codes
         $join->on('m.conversation_id','=','c.id')->on('m.tenant_id','=','c.tenant_id')->on('m.channel_id','=','c.channel_id');
     })->join('contacts as p',fn($j)=>$j->on('p.tenant_id','=','c.tenant_id')->on('p.id','=','c.contact_id'))
         ->where(['m.tenant_id'=>$org,'m.channel_id'=>$channel,'m.message_type'=>'text','m.direction'=>'inbound'])
-        ->whereNotNull('m.provider_message_id')->whereIn('p.wa_id',$allowed)
+        ->whereNotNull('m.provider_message_id')->where('m.provider_message_id','<>','')
+        ->whereIn($db->raw("encode(sha256(convert_to(p.wa_id,'UTF8')),'hex')"),$allowed)
+        ->whereRaw("m.body::jsonb->>'edited_at' IS NULL AND m.body::jsonb->>'revoked' IS NULL")
         ->whereRaw('m.created_at <= to_timestamp(?)',[$clock])
         ->whereNotExists(fn($q)=>$q->selectRaw('1')->from('privacy_restrictions as pr')->whereColumn('pr.tenant_id','c.tenant_id')->whereColumn('pr.contact_id','c.contact_id')->where('pr.active',true))
         ->whereNotExists(fn($q)=>$q->selectRaw('1')->from('suppressions as s')->whereColumn('s.tenant_id','c.tenant_id')->whereColumn('s.channel_id','c.channel_id')->whereColumn('s.contact_id','c.contact_id'))

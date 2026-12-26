@@ -8,12 +8,17 @@ def prep(a=admin,rev=1):
 block(lambda:prep(),409)
 block(lambda:req(admin,'waPair',confirm='yes'),403)
 block(lambda:req(client,'waPair',confirm='no'),403)
-req(client,'waPair',confirm='yes')
+block(lambda:req(client,'waPair',confirm='yes'),422)
+req(client,'waPair',confirm='yes',mobile='(11) 98987-1234')
 assert 'VINCULAR%20' in req(client)['w']['review21']['link']
 assert 'VINCULAR%20' not in json.dumps(req(admin))
 block(lambda:req(client,'waPair',confirm='yes'),409)
 reviewer='a'*64
-poll21(lambda *x:[{'pair':dict(reviewer=reviewer,state='bound',at=now48())}])
+sender=hash21.sha256(b'5511989871234').hexdigest()
+assert sender not in json.dumps(req(client)) and '989871234' not in json.dumps(req(admin))
+poll21(lambda *x:[{'pair':dict(reviewer=reviewer,state='bound',at=now48(),sender='b'*64)}])
+assert not req(client)['w']['review21']['paired']
+poll21(lambda *x:[{'pair':dict(reviewer=reviewer,state='bound',at=now48(),sender=sender)}])
 assert req(client)['w']['review21']['paired']
 block(lambda:prep(edit),403)
 block(lambda:prep(client),403)

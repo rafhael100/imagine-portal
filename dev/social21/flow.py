@@ -106,7 +106,9 @@ def syncV2(remote=None):
         version,w=read74(db,k)
     pack=batchV2(k,w,clock)
     if not pack:return 'waiting'
-    try:res=remote(WA,'admin48.sourceV2',[U,W,clock,[[m,v[1]] for m,v in pack.items()]])[0]
+    pair=w.get('_valor',{}).get('reviewer21',{})
+    if not pair.get('bound') or len(pair.get('senders',[]))!=1:return 'pairing'
+    try:res=remote(WA,'admin48.sourceV2',[U,W,clock,[[m,max(v[1],pair['at'])] for m,v in pack.items()],pair['senders']])[0]
     except Exception:return 'whatsapp'
     if res.get('status')!='ok':return 'limit' if res.get('status')=='limit' else 'whatsapp'
     picked=picksV2(pack,res['items'],clock)

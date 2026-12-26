@@ -55,12 +55,22 @@ def enroll21(k,w,a,b,op):
     h=valRData(w)
     if op=='waUnlink':
         h.pop('reviewer21',None)
+        for s in h.get('flow2',{}).get('sources',{}).values():s.setdefault('off',now48())
         for t in h.get('reviews21',{}).values():
             if t['state']=='waiting':t['state']='expired'
     else:
         prev=h.get('reviewer21',{})
         must74(not prev.get('bound') and prev.get('until',0)<=now48(),'Já existe um vínculo ou código em aberto.',409)
-        h['reviewer21']=dict(code=random21.token_hex(16).upper(),issued=now48(),until=now48()+600)
+        raw=str(b.get('mobile',''))
+        must74(re.fullmatch(r'[+0-9 ()-]{10,24}',raw),'Informe o celular com DDD.')
+        number=re.sub('[^0-9]','',raw)
+        if len(number) in (10,11):number='55'+number
+        must74(re.fullmatch('55[1-9][0-9](?:9[0-9]|[6-9])[0-9]{7}',number),'Confira o WhatsApp brasileiro com DDD.')
+        # Algumas contas brasileiras ainda utilizam o identificador sem o nono dígito.
+        variants=[number]
+        if len(number)==13:variants.append(number[:4]+number[5:])
+        h['reviewer21']=dict(code=random21.token_hex(16).upper(),issued=now48(),until=now48()+600,
+                            senders=[hash21.sha256(n.encode()).hexdigest() for n in variants])
     valRLog(h,a['actor'],op,'WhatsApp',{})
     return ''
 
@@ -100,7 +110,7 @@ def poll21(remote=None):
         eligible=[t for t in pending if t[2]>now48()]
         if pair.get('code') and pair['until']>now48():
             eligible.append(['pair',pair['issued'],pair['until'],pair['code'],''])
-        answers=(remote or call)(WA,'admin48.reply21',[U,W,now48(),eligible])[0] if eligible else {}
+        answers=(remote or call)(WA,'admin48.reply21',[U,W,now48(),eligible,pair.get('senders',[])])[0] if eligible else {}
         if answers==[]:answers={}
         if not isinstance(answers,dict):return
         with db:
@@ -108,9 +118,9 @@ def poll21(remote=None):
             if read74(db,k)[0]!=v:return
             changed=False
             bind=answers.get('pair',{})
-            if (pair.get('code') and pair['until']>now48() and bind.get('state')=='bound'
+            if (pair.get('code') and pair['until']>now48() and bind.get('state')=='bound' and bind.get('sender') in pair['senders']
                 and re.fullmatch('[a-f0-9]{64}',bind.get('reviewer','')) and pair['issued']<=bind['at']<pair['until']):
-                h['reviewer21']=dict(bound=bind['reviewer'],at=bind['at'])
+                h['reviewer21']=dict(bound=bind['reviewer'],at=bind['at'],senders=[bind['sender']])
                 valRLog(h,'WhatsApp','Vínculo confirmado','WhatsApp',{})
                 changed=True
             for sig,*_ in pending:

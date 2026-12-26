@@ -8,7 +8,8 @@ function pair21(){
 }
 function bindForm21(op){
  const remove=op==='waUnlink';
- modal(remove?'Remover vínculo':'Vincular celular autorizado',form(op,check('confirm','yes',remove?'Desativar os pedidos em aberto e remover este vínculo.':'Autorizo usar respostas do celular vinculado para aprovar a versão indicada ou pedir ajustes. A autorização pode ser retirada aqui.'),remove?'Desvincular':'Gerar link de 10 minutos'))
+ const phone=remove?'':'<label>WhatsApp de teste com DDD<input type="tel" inputmode="tel" name="mobile" autocomplete="tel" maxlength="24" required></label>';
+ modal(remove?'Remover vínculo':'Vincular celular autorizado',form(op,phone+check('confirm','yes',remove?'Encerrar os códigos de teste, desativar os pedidos em aberto e remover este vínculo.':'Autorizo usar as respostas deste celular para aprovar versões ou pedir ajustes. Os códigos de origem que eu enviar podem criar oportunidades fictícias no CRM Dev. Posso retirar o vínculo aqui.'),remove?'Desvincular':'Gerar link de 10 minutos'))
 }
 function queue21(p){
  const info=w.review21;if(!info?.enabled)return '';

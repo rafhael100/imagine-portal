@@ -41,7 +41,8 @@ def probeBridge21(code):
         throw new \RuntimeException();
         }catch(\Throwable $e){
            $where=$e->getTrace()[0]['line']??0;
-           echo json_encode([get_class($e),$e->getLine(),$where]);
+           $calls=array_values(array_map(fn($s)=>$s['line']??0,array_filter($e->getTrace(),fn($s)=>($s['file']??'')==='Standard input code')));
+           echo json_encode([get_class($e),$e->getLine(),$calls[0]??$where,(string)$e->getCode()]);
         }
         """
         result=sp.run(['docker','exec','-i','-w',wd,container,'php','-d','display_errors=0','-d','log_errors=0'],
@@ -53,10 +54,10 @@ def probeBridge21(code):
             continue
         valid=False
         print('Ponte isolada indisponível',action,result.returncode)
-        if (type(out)==list and len(out)==3 and type(out[0])==str and re.fullmatch(r'[A-Za-z\\]{1,120}',out[0])
-                and all(type(n)==int for n in out[1:])):
-            print(out[0],out[1],out[2])
-            for number in out[1:]:
+        if (type(out)==list and len(out)==4 and type(out[0])==str and re.fullmatch(r'[A-Za-z\\]{1,120}',out[0])
+                and all(type(n)==int for n in out[1:3])):
+            print(out[0],out[1],out[2],out[3] if re.fullmatch('[A-Z0-9]{1,5}',out[3]) else '-')
+            for number in out[1:3]:
                 if 1<=number<=len(script.splitlines()):
                     line=script.splitlines()[number-1]
                     print('Verificação',next((s for s in ('Meta107::dev','testChannel','channels','imw_split','tenant_id','finance78','recipient_allowlist','count($allowed)','TenantDatabase','authV2','crm_private_trials','crm_private_accounts','federated','PrincipalReference','assertConnection','socialCrmV2','socialReplies21','owner===','clock)') if s in line),'interna'))
