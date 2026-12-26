@@ -1,0 +1,145 @@
+"""Dev only. Install a scoped extension of the live Social 2.2 module."""
+import fcntl, hashlib, os, sys, time, re, json, traceback
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+PREV=HERE.parent/'social21'
+OPS=Path('/var/lib/imagine-ops')
+BACKUP=OPS/'valor23/api.before'
+PREVIOUS=HERE.parent/'social22'
+BASE22=OPS/'valor22/api.before'
+ORIGINAL=OPS/'valor1/socialvalor.py'
+
+def checked(path):
+    assert path.resolve()==path and path.stat().st_uid==0 and not path.stat().st_mode&0o022
+    return path
+
+def sha(path):
+    return hashlib.sha256(checked(path).read_bytes()).hexdigest()
+
+def files(folder):
+    checked(folder)
+    for line in checked(folder/'SHA256SUMS').read_text().splitlines():
+        h,name=line.split('  ')
+        assert Path(name).name==name and sha(folder/name)==h
+
+def module(path):
+    ns={'__name__':'social_dev','__file__':str(path)}
+    exec(compile(path.read_text(),str(path),'exec'),ns)
+    return ns
+
+def ensure21(base,parts):
+    # The matching runtime and UI must be installed. Do not reconstruct or export private data.
+    expected=parts['flow']+'\nPAGE74=render2(PAGE74,'+repr(parts['js'])+','+repr(parts['css'])+')\n'
+    token='\n'.join('    '+z for z in expected.splitlines()).encode()
+    assert base.count(token)==1 and base.count(b'    enabledV2=True\n')==1,'Base Social divergente'
+    assert b'def logout104(' in base and b"def api74(" in base
+
+def load():
+    assert sha(PREV/'SHA256SUMS')=='d5608c84bc78a6be6083ecc0b7d1b055952ea899c201ce27723555367f1aeec6'
+    files(PREV)
+    assert sha(PREVIOUS/'SHA256SUMS')=='f0bae4dcb464e70ba12deb9906921094caec6a38ff9b1cb37655a082fb278a50'
+    files(PREVIOUS)
+    files(HERE)
+    checked(OPS)
+    assert sha(ORIGINAL)=='7022bcfd3bef97cbf85541ed7ac8a6a0cac6641b39f4752fdf67df7de33addbc'
+    v1={'__name__':'valor1','__file__':str(ORIGINAL)}
+    exec(ORIGINAL.read_text().rsplit("with (x.D/'lock').open",1)[0],v1)
+    v1['gateV']()
+    ns=dict(v1=v1,x=v1['x'],g=v1['g'],json=json,time=time,re=re)
+    tests=(PREV/'deploy.py').read_text().split("with (x.D/'lock').open",1)[0]
+    tests=tests.replace("    assert 'review21' in out", """    assert '_valor' not in out and 'timeline22' in out
+    assert 'data-social-release="2.3"' in g['PAGE74']
+    assert 'review21' in out""")
+    exec(tests,ns)
+    return ns
+
+def http23(ns):
+    ns['http2']()
+    for prefix in ('portal','agents'):
+        host=prefix+'-dev.imaginecomunica.com.br'
+        base='https://'+host
+        def query(path,*args):
+            return ns['g']['cmd']('curl','-qsS','--http1.1','--noproxy','*','--max-time','10',
+                 '--resolve',host+':443:127.0.0.1',base+path,*args,'-w','\n%{http_code}').rsplit(b'\n',1)
+        html,status=query('/social/')
+        assert status==b'200' and all(t in html for t in (b'data-social-release="2.3"',b'function trail22()',b'function exit22()',b'class="auth22"',b'function edit23(',b'function summary23('))
+        names=['plan22','shown22']+(['exitProof22'] if prefix=='portal' else [])
+        for name in names:
+            body,status=query('/social/api','-H','Origin: '+base,'-H','Content-Type: application/json','--data',json.dumps(dict(op=name)))
+            assert status==b'401' and b'"proof"' not in body
+    print('HTTPS Social 2.3 e bloqueios anônimos OK',flush=True)
+
+def install(mode,ns):
+    x,g,gate=ns['x'],ns['g'],ns['v1']['gateV']
+    gate()
+    current=x.code.read_bytes()
+    saved=checked(BACKUP).read_bytes() if BACKUP.exists() else None
+    before=saved if saved is not None else current
+    parts=module(PREV/'build21.py')['parts']()
+    ensure21(before,parts)
+    old=checked(BASE22).read_bytes()
+    assert before==module(PREVIOUS/'patch.py')['assemble22'](old),'Esperado Social 2.2 verificado'
+    after=module(HERE/'patch.py')['assemble23'](before)
+    assert current in (before,after),'Atualização concorrente. Não sobrescrever.'
+    def restore():
+        gate()
+        assert checked(BACKUP).read_bytes()==before
+        if x.code.read_bytes()==after:
+            g['new106'](x.code,before)
+            x.ns['restart']()
+            time.sleep(2)
+        assert x.code.read_bytes()==before
+        x.ns['health']()
+        print('Versão anterior conferida')
+    if mode=='back':
+        if current==after:restore()
+        return
+    if current==after or mode=='verify':
+        assert current==after and saved==before
+        ns['test2'](after,False)
+        http23(ns)
+        print('SOCIAL 2.3 VERIFICADO')
+        return
+    x.verify(after.decode())
+    ns['test2'](after,False)
+    ns['http2']()
+    print('PLANO SOCIAL 2.3 OK',flush=True)
+    if mode=='plan':return
+    assert mode=='apply'
+    BACKUP.parent.mkdir(mode=0o700,exist_ok=True)
+    checked(BACKUP.parent)
+    if saved is None:
+        with BACKUP.open('xb') as stream:
+            stream.write(before)
+            stream.flush()
+            os.fsync(stream.fileno())
+    assert checked(BACKUP).read_bytes()==before
+    gate()
+    assert x.code.read_bytes()==before
+    try:
+        g['new106'](x.code,after)
+        x.ns['restart']()
+        time.sleep(2)
+        http23(ns)
+        ns['test2'](after,False)
+        assert x.code.read_bytes()==after
+    except BaseException:
+        restore()
+        raise
+    print('SOCIAL 2.3 ATIVO')
+
+if __name__=='__main__':
+    if not __debug__ or os.geteuid()!=0 or not sys.flags.isolated:
+        raise RuntimeError('Requer Python isolado no Dev')
+    os.umask(0o077)
+    assert len(sys.argv)==2 and sys.argv[1] in ('plan','apply','verify','back')
+    try:
+        ns=load()
+        with (ns['x'].D/'lock').open('a') as first,(OPS/'cliente52/qa/lock').open('a') as second:
+            for handle in (first,second):
+                fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            install(sys.argv[1],ns)
+    except Exception as err:
+        print('Interrompido',type(err).__name__,[(p.name,p.lineno) for p in traceback.extract_tb(err.__traceback__)[-6:]])
+        sys.exit(1)
