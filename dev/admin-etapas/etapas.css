@@ -1,0 +1,17 @@
+#app .signin[data-etapa]{min-width:0;align-content:center;gap:20px}
+#app .signin[data-etapa] h2{margin:0 0 8px;line-height:1.15}
+#app .signin[data-etapa] p{margin:0;line-height:1.48}
+#app .signin[data-etapa] .phase{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px;color:#63401c;font-weight:650}
+#app .signin[data-etapa] .bars{display:flex;gap:5px;margin-top:13px}
+#app .signin[data-etapa] .bars span{flex:1;height:4px;border-radius:6px;background:#eae7e2}
+#app .signin[data-etapa] .bars .complete{background:#f9941d}
+#app .signin[data-etapa] input[name=code]{font-size:24px;text-align:center;letter-spacing:.28em;font-variant-numeric:tabular-nums;margin:8px 0 0;min-height:56px;padding:10px 5px 10px 11px}
+#app .signin[data-etapa] input[name=code]::placeholder{letter-spacing:normal;font-size:17px}
+#app .signin[data-etapa] form{display:grid;gap:17px}
+#app .signin[data-etapa] button.primary{min-height:47px;justify-content:center}
+#app .signin[data-etapa] .change{width:100%;justify-content:center}
+#app .signin[data-etapa] .extra{display:grid;gap:8px}
+#app .signin[data-etapa] .extra .row{justify-content:space-between;flex-wrap:wrap}
+#app .signin[data-etapa] .inlineErr{font-size:14px;border-left:3px solid #af441d;color:#7b290b;background:#fff3e6;padding:12px 14px;border-radius:5px}
+#app .signin[data-etapa] :disabled{cursor:wait;opacity:.72}
+@media(max-width:480px){#app .signin[data-etapa]{gap:15px}#app .signin[data-etapa] .extra .row{gap:6px}#app .signin[data-etapa] button.flat{padding:9px 4px}}

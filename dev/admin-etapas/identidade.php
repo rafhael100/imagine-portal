@@ -1,0 +1,27 @@
+<?php
+  // Dentro do adaptador privado do titular, após a validação do vínculo original.
+  if($op==='admin48.passwordDev'||$op==='admin48.finishDev'){
+    need($app->environment('dev')&&count($value)===6);
+    [$expected,$input,$peer]=array_slice($value,3);
+    need($binding===$expected&&is_string($input)&&is_string($peer)&&filter_var($peer,FILTER_VALIDATE_IP));
+    $checkPassword=$op==='admin48.passwordDev';
+    $req=Illuminate\Http\Request::create('https://whatsapp-dev.imaginecomunica.com.br/app/administracao',
+        'POST',$checkPassword?[]:['code'=>$input],[],[],['REMOTE_ADDR'=>$peer]);
+    if($checkPassword){
+      need(strlen($input)>0&&strlen($input)<=72);
+      Staff37::budget($req,'login:'.$mail);
+      $row=$who()->sole(['user_id','version','pass']);
+      need([$row->user_id,$row->version]===$expected);
+      need(\Illuminate\Support\Facades\Hash::check($input,$row->pass));
+      done($binding);
+    }
+    need(preg_match('/^[0-9]{6}$/D',$input)===1);
+    DB::transaction(function()use($who,$expected,$req){
+      $row=$who()->lockForUpdate()->sole();
+      need([$row->user_id,$row->version]===$expected);
+      Staff37::code($req,$row);
+      need($who()->where('user_id',$row->user_id)->update(['last_login'=>now()])===1);
+      \App\Services\PlatformAccess::audit($row->user_id,null,'staff.login');
+    });
+    done($binding);
+  }
