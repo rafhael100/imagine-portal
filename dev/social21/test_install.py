@@ -31,6 +31,7 @@ with TemporaryDirectory() as tmp:
     g=dict(patch106=lambda a,b,p:(a,b),parts={},safe106=lambda p:p,new106=lambda f,b:f.write_bytes(b))
     v1=dict(gateV=lambda:None,prev=D/'dummy',valPatch=lambda b,p:b,partsV={})
     test2=lambda a,b:None
+    probeBridge21=lambda b:None
     real=time.sleep;time.sleep=lambda _:None
     for active in [False,True]:
         old,new=versions2(active)

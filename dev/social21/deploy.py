@@ -17,6 +17,50 @@ def versions2(pilot):
             assert b.count(token)==1 and re.fullmatch(r'[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}',ident)
             b=b.replace(token,ident.encode())
     return old,(a,b)
+def probeBridge21(code):
+    """Executa o candidato isoladamente com listas vazias antes de modificar o adaptador."""
+    v1['gateV']()
+    org,_,user,wa,tenant,_=json.loads(g['safe106'](x.code.parent/'titular.json').read_text())
+    php=code.decode()
+    entry='[$op,$value,$order]=json_decode(fgets(STDIN,8192),true,8,JSON_THROW_ON_ERROR);'
+    assert php.count(entry)==1 and php.count('$svc=$argv[1];')==1
+    assert php.count("if($op==='admin48.notices106'){")==1
+    checks=[
+        ('whatsapp',g['WA'],'/app','reply21',[wa,tenant,None,[]],[[]]),
+        ('whatsapp',g['WA'],'/app','sourceV2',[wa,tenant,None,[]],[{'status':'ok','items':[]}]),
+        ('crm','imagine-crm-private-journey-app-1','/var/www/html','pipelineV2',[user,org,[]],[{'status':'ok','items':[]}])]
+    assert g['WA']=='imagine-whatsapp-dev-app-1'
+    valid=True
+    for svc,container,wd,action,params,want in checks:
+        if svc=='whatsapp':params[2]=int(time.time())
+        assert not params[-1]
+        inp=json.dumps(['admin48.'+action,params,None],separators=(',',':'))
+        assert "'" not in inp
+        script=php.replace('$svc=$argv[1];',"$svc='"+svc+"';").replace(entry,entry.replace('fgets(STDIN,8192)',"'"+inp+"'"))
+        script=script.split("if($op==='admin48.notices106'){",1)[0]+r"""
+        throw new \RuntimeException();
+        }}catch(\Throwable $e){
+           $where=$e->getTrace()[0]['line']??0;
+           echo json_encode([get_class($e),$e->getLine(),$where]);
+        }
+        """
+        result=sp.run(['docker','exec','-i','-w',wd,container,'php','-d','display_errors=0','-d','log_errors=0'],
+                     input=script.encode(),capture_output=True,timeout=40)
+        try:out=json.loads(result.stdout)
+        except ValueError:out=None
+        if result.returncode==0 and out==want:
+            print('Ponte isolada OK',action)
+            continue
+        valid=False
+        print('Ponte isolada indisponível',action,result.returncode)
+        if (type(out)==list and len(out)==3 and type(out[0])==str and re.fullmatch(r'[A-Za-z\\]{1,120}',out[0])
+                and all(type(n)==int for n in out[1:])):
+            print(out[0],out[1],out[2])
+            for number in out[1:]:
+                if 1<=number<=len(script.splitlines()):
+                    line=script.splitlines()[number-1]
+                    print('Verificação',next((s for s in ('Meta107::dev','testChannel','channels','imw_split','tenant_id','finance78','recipient_allowlist','count($allowed)','TenantDatabase','authV2','crm_private_trials','crm_private_accounts','federated','PrincipalReference','assertConnection','socialCrmV2','socialReplies21','owner===','clock)') if s in line),'interna'))
+    assert valid,'Ponte não validada'
 def test2(api,probe):
     v1['gateV']()
     script="import json,time\ng={'__name__':'qa'}\nexec("+repr(api.decode())+",g)\n"
@@ -44,6 +88,8 @@ assert g['call']('whatsapp','admin48.sourceV2',[g['U'],g['W'],int(time.time()),[
 """
     run=g['sp'].run(['runuser','-u','imagine-conta21','-g','www-data','-G','imagine-conta21','--','python3','-IBu','-'],input=script.encode(),capture_output=True,timeout=75)
     if run.returncode:
+        for app,operation,n,err in re.findall(rb"(?m)^(whatsapp|crm) admin48\.(reply21|sourceV2|pipelineV2) \['[^']{1,96}', (\d+), '([A-Za-z\\]+)'",run.stdout):
+            print('Adaptador',app,operation,n,err)
         print('Ensaio interrompido',re.findall(rb'line (\d+), in ([A-Za-z0-9_<>]+)',run.stderr)[-4:])
         raise RuntimeError('ensaio')
 def http2():
@@ -91,6 +137,7 @@ def release2(mode,pilot=False):
         test2(new[0],pilot);http2();print('SOCIAL 2.1 VERIFICADO');return
     x.verify(new[0].decode());x.phpcheck(new[1])
     test2(new[0],False)
+    if pilot:probeBridge21(new[1])
     print('PLANO SOCIAL 2.1 OK',flush=True)
     if mode=='plan':return
     for path,raw in zip(backups,old):
