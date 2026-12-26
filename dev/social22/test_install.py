@@ -1,0 +1,45 @@
+"""Dry run of plan, apply, verify, recovery and concurrent revision refusal."""
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import Mock
+from pathlib import Path
+import release as r
+
+parts=r.module(r.PREV/'build21.py')['parts']()
+assembly=r.module(r.PREV/'patch.py')['assemble2']
+stub=b"""def logout104(): pass
+def api74(): pass
+class Endpoint(BaseHTTPRequestHandler): pass
+if False:
+    if not PROD56:
+        init74();init75()
+"""
+base=assembly(stub,b"<?php if($op==='admin48.notices106'){exit;}",parts,True)[0]
+target=r.module(r.HERE/'patch.py')['assemble22'](base)
+assert b'function calendarGrid22' in target and b'def slots22' in target
+with TemporaryDirectory() as temp:
+    path=Path(temp)/'local.py'
+    path.write_bytes(base)
+    r.BACKUP=Path(temp)/'qa/api.before'
+    r.checked=lambda p:p
+    r.time=SimpleNamespace(sleep=lambda t:None)
+    r.http22=Mock()
+    restart=Mock()
+    x=SimpleNamespace(code=path,verify=Mock(),ns=dict(restart=restart,health=Mock()))
+    ns=dict(x=x,g=dict(new106=lambda p,b:p.write_bytes(b)),v1=dict(gateV=Mock()),test2=Mock(),http2=Mock())
+    r.install('plan',ns)
+    assert path.read_bytes()==base and not r.BACKUP.exists() and not restart.called
+    r.http22.side_effect=RuntimeError('test')
+    try:r.install('apply',ns)
+    except RuntimeError:pass
+    else:raise AssertionError('missing rollback')
+    assert path.read_bytes()==r.BACKUP.read_bytes()==base and restart.call_count==2
+    r.http22.side_effect=None
+    for mode in ('apply','verify','apply'):r.install(mode,ns)
+    assert path.read_bytes()==target and restart.call_count==3
+    path.write_bytes(target+b'\n')
+    try:r.install('back',ns)
+    except AssertionError:pass
+    else:raise AssertionError('concurrent revision overwritten')
+    assert path.read_bytes()!=base and restart.call_count==3
+print('OK - Dev installer simulation')
