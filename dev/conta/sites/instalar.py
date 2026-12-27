@@ -60,7 +60,7 @@ def run(source,tests):
         raise RuntimeError('Conferir exercício Sites')
 
 def main(mode,ref=''):
-    ensure(mode in ('plan','apply','verify','status','back'),'Modo inválido')
+    ensure(mode in ('plan','apply','verify','status','history','back'),'Modo inválido')
     ensure(sys.flags.isolated and __debug__ and not os.geteuid(),'Use python3 -IB no Dev')
     os.umask(0o077)
     ensure(safe(HERE)==safe(OPS)/'conta109','Diretório inesperado')
@@ -86,16 +86,23 @@ def main(mode,ref=''):
         installed=active==target
         if installed or backup.exists():ensure(safe(backup).read_bytes()==base,'Backup divergente')
         if mode in ('verify','status'):ensure(installed,'Instalação pendente')
-        if mode=='status':
-            run(active,STATUS)
+        if mode in ('status','history'):
+            if mode=='history':ensure(backup.exists(),'Sem cópia para conferir histórico')
+            run(target,STATUS)
             return
         print('R109',r['digest'](target),flush=True)
         if mode=='back' and not installed:return
         def health():
             subprocess.run(['systemctl','is-active','--quiet','imagine-conta21'],check=True)
             s['probe'](True)
-            head,page=s['request']('https://sites-dev.imaginecomunica.com.br','/imagine-admin/')
-            if path.read_bytes()==target:ensure(b'const S109=' in page,'Painel Sites ausente')
+            # Sem sessão, Sites serve a passagem com Faísca. A aplicação vem do Admin central.
+            _,entry=s['request']('https://sites-dev.imaginecomunica.com.br','/imagine-admin/')
+            ensure(b'<title>Imagine Admin</title>' in entry and b'veil91' in entry,'Entrada Sites ausente')
+            _,page=s['request']('https://agents-dev.imaginecomunica.com.br','/imagine-admin/?abrir=sites')
+            ensure(b'data-environment="dev"' in page and b'function reload49(' in page,'Admin central ausente')
+            live=path.read_bytes()
+            ensure(live in (base,target) and page.count(b'const S109=')==int(live==target),'Versão do painel divergente')
+            print('Admin Dev · entrada Sites e aplicação central OK', 'R109' if live==target else 'R108',flush=True)
         def restart():
             x.ns['restart']()
             time.sleep(2)
