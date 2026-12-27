@@ -107,7 +107,7 @@ def nativa107(svc,path,method,origin,cookies,body):
     # Reduz a resposta a presença de sessão, etapa de verificação e CSRF.
     # Nunca entrega ao navegador o cadastro do provedor ou cookies de outro serviço.
     result={'user':bool(data.get('user')),'mfa_required':data.get('mfa_required') is True}
-    if status==429:result['wait107']=True
+    if status>=400:result['status107']=status
     if data.get('csrf'):
         require(type(data['csrf']) is str and re.fullmatch('[a-zA-Z0-9]{16,128}',data['csrf']))
         result['csrf']=data['csrf']
@@ -117,7 +117,7 @@ def nativa107(svc,path,method,origin,cookies,body):
     if values:
         value=credential(name,values[0])
         cc=name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict'
-    if path=='sessao107':require(result.get('csrf') and (cc or raw))
+    if path=='sessao107' and status<400:require(result.get('csrf') and (cc or raw))
     return json.dumps(result),'json',cc
 """
 
@@ -174,9 +174,16 @@ def integrate(base):
     for a,b in [('session','sessao107'),('login','senha107'),('mfa/challenge','codigo107')]:
         html=once(html,'/atendimento/'+a,'/via-conta/'+b)
     html=once(html,"'X-CSRF-TOKEN':csrf||''","'X-Conta-Prova':key,'X-CSRF-TOKEN':csrf||''")
-    html=once(html,'return await res.json()',"""const answer107=await res.json();
-     if(answer107.wait107)throw Error('429');
-     return answer107""")
+    # A R677 também injeta duas rotas no HTML final. Mantém o status da
+    # verificação para a leitura da sessão após um 422, sem repetir o código.
+    html=once(html,'const res=await fetch(url,','const response107=await fetch(url,')
+    status_code='if(!res.ok)throw Error(String(res.status));'
+    html=once(html,status_code,"""const answer107=response107.ok?await response107.json():{};
+     const res={ok:response107.ok&&!answer107.status107,status:answer107.status107||response107.status};
+     """+status_code)
+    html=once(html,'return await res.json()','return answer107')
+    if 'state677=await send(' in s:
+        edit('login',[('/atendimento/session','/via-conta/sessao107'),('/atendimento/mfa/challenge','/via-conta/codigo107')])
     check('/atendimento/' not in html and 'whatsapp-dev.' not in html,'Rota do provedor na interface')
     s=once(s,line,'SSO91='+repr(html))
     s=once(s,'class Endpoint(BaseHTTPRequestHandler):',ACCOUNT_CODE+'\nclass Endpoint(BaseHTTPRequestHandler):')
