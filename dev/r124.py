@@ -17,9 +17,9 @@ def web124(src,wa,domain):
         return x[:j]+new+x[k:]
     src=route(src,'<title>Imagine Sites</title>',"return 200 '<!doctype html>",'return 303 /via-conta/painel;','sites')
     src=route(src,'<title>Imagine Agentes de IA</title>',"return 200 '<!doctype html>",'return 303 /cliente;','agents')
-    portal='server_name portal-dev.'+domain+';'
-    assert src.count(portal)==1
-    idx=src.index(portal)
+    tls=list(re.finditer(r'(?m)^[ \t]*server_name[ \t]+portal-dev[.]'+re.escape(domain)+r'[ \t]*;',src))
+    assert len(tls)==1
+    idx=tls[0].start()
     part=src[idx:src.index('listen 443',idx)]
     fallback='location / { include /etc/nginx/snippets/imagine-preview.conf; }'
     assert part.count(fallback)==1 and 'location = / {' not in part
