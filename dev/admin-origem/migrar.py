@@ -4,7 +4,7 @@ from pathlib import Path
 OPS=Path('/var/lib/imagine-ops')
 HERE=Path(__file__).resolve().parent
 V108='ee3c09468cc5ae6bb2c4bff1a3fc16800cd6be7f48c1c01bbb3ea600180e4005'
-HASHES={'https.py':'be16c53e22259fc31fb56b0811b5756669528ba0c95196215faf73f15e38f648'}
+HASHES={'https.py': 'be16c53e22259fc31fb56b0811b5756669528ba0c95196215faf73f15e38f648', 'central.py': '46fa13d22044e580c685df13dcbeef14a65798c84ae6f3ec8499428dca2ad0f5', 'integrar.py': '4e849c9dec12bc8968c806723609950aa39f7e821baf8f2b2e6c24a82ba75e70', 'interface.js': 'e1eec15be50a3b38741ef2c4f40b441fc0333b708a220e76103fa52ac9385ec8', 'rotas.conf': 'a9d0136b5adc3898be46914341811c9bbd833c2975aa704fdc3b5e7388289119', 'qa.py': '7633d90998a75e887338c40366063214ea29eb7f843461fb678f0108864f09bb'}
 V109='4804182048c2aa1c74c474a9e8c8f4b62e06f5e333ad2b9f8efa3d435e2423bb'
 def ensure(ok,msg):
     if not ok:raise RuntimeError(msg)
@@ -82,7 +82,91 @@ def main(mode,ref=''):
                 tls['guard']()
                 tls['stage']()
             return
-        raise RuntimeError('Use inventory ou stage')
+        adapter=module(HERE/'integrar.py',HASHES['integrar.py'])
+        target=adapter['integrate'](base,files)
+        live=tls['TLS'].replace('    # ROTAS AUTORIZADAS',files['rotas.conf'].rstrip())
+        conf=tls['CONF']
+        is_on=active==target
+        ensure(active==base or is_on,'A Conta mudou')
+        if mode!='back':tls['guard']()
+        ensure(tls['read'](conf)==(live if is_on else tls['TLS']),'Conferir origem do Admin')
+        original=HERE/'nginx.before'
+        if mode=='back' and not is_on:return
+        if is_on or backup.exists():ensure(safe(backup).read_bytes()==base,'Backup da Conta divergente')
+        if is_on or original.exists():ensure(safe(original).read_text()==tls['TLS'],'Backup de HTTPS divergente')
+        def health():
+            subprocess.run(['systemctl','is-active','--quiet','imagine-conta21'],check=True)
+            on=path.read_bytes()==target
+            ensure(tls['read'](conf)==(live if on else tls['TLS']),'Conferir host')
+            check_routes(s['request'],on)
+            s['probe'](True)
+        def restart():
+            x.ns['restart']()
+            time.sleep(2)
+        if mode!='back':
+            print('R110',r['digest'](target),flush=True)
+            run(target,CHECK+files['qa.py'])
+            run(target,a['package']('')['qa.py'])
+            s['rehearsal'](target)
+            r['render'](target)
+            health()
+        ensure(mode!='verify' or is_on,'Ainda não ativado')
+        if mode=='apply' and not is_on:
+            for name,b in ((backup,base),(original,tls['TLS'].encode())):
+                if not name.exists():
+                    with name.open('xb') as out:
+                        out.write(b)
+                        out.flush()
+                        os.fsync(out.fileno())
+                ensure(safe(name).read_bytes()==b,'Backup inválido')
+            print('Backups R109 e Nginx verificados',flush=True)
+        if (mode=='apply' and not is_on) or mode=='back':
+            src,dst=(target,base) if is_on else (base,target)
+            before,after=(live,tls['TLS']) if is_on else (tls['TLS'],live)
+            def write(b):
+                ensure(path.read_bytes()==(src if b==dst else dst),'Versão mudou')
+                env['new106'](path,b)
+            def reboot():
+                final=path.read_bytes()==dst
+                chosen=after if final else before
+                if tls['read'](conf)!=chosen:
+                    tls['switch'](before if final else after,chosen)
+                restart()
+            r['exchange'](src,dst,path.read_bytes,write,reboot,health)
+        print('Imagine Admin Dev',mode,'OK',flush=True)
+
+CHECK=r"""
+from contextlib import closing
+with closing(g['db48']()) as d:
+    assert not d.execute('select 1 from keys48 limit 1').fetchone(), 'Revisar compatibilidade WebAuthn antes da troca'
+"""
+
+def check_routes(request,on):
+    home='https://admin-dev.imaginecomunica.com.br'
+    old='https://agents-dev.imaginecomunica.com.br'
+    path='/imagine-admin/'
+    start=(home if on else old)+path
+    if on:
+        for addr,where in [(home,'/'),(old,path),(old,path+'?abrir=sites')]:
+            h,_=request(addr,where,303)
+            ensure('location: '+start+('?abrir=sites' if '?' in where else '')+'\r' in h.lower()+'\r','Rever retorno do Admin')
+        for p in ('/via-conta/entrar','/social/','/financeiro/','/atendimento/','/imagine-admin/whatsapp','/imagine-admin/retorno'):
+            request(home,p,404)
+    else:request(home,'/',404)
+    hdr,html=request(home if on else old,path)
+    ensure((b'data-admin-origin="110"' in html)==on and b'adminFormDev' in html and b'const S109=' in html and
+           b'adminPasswordDev' in html and b'adminCodeDev' in html,'Rever login')
+    print('Admin Dev · entrada, isolamento e dois fatores OK',flush=True)
+    for p in ('whatsapp','crm','portal','comercial','universidade','sites','seo','performance'):
+        h,html=request('https://'+p+'-dev.imaginecomunica.com.br',path)
+        ensure((start+'autorizar').encode() in html and start[:-len(path)] in h and 'HttpOnly' in h,'Conferir SSO '+p)
+        print('Admin HTTPS OK',p,flush=True)
+    if on:
+        h,html=request(old,path+'?vincular110=inicio')
+        ensure((start+'vinculo110').encode() in html and home in h and 'HttpOnly' in h,'Conferir passagem nativa')
+        print('Admin HTTPS OK Agentes e passagem nativa',flush=True)
+
+
 
 INSPECT=r"""
 import re
