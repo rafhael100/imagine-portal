@@ -20,6 +20,12 @@ def build119(s,mod):
     def cat(x):
         i=x.index('    return dict(')
         return x[:i]+x[i:].replace('    return dict(','    return catalog119(dict(',1).rstrip()+')\n'
+    s=s.replace("Math.max(17000,Math.round(terms.media/5))","Math.max(19000,Math.round(terms.media/5))").replace('mínimo de R$ 170.', 'mínimo de R$ 190.')
+    s=once(s,"    desc=OFFERS81[product]['short'] if product else", """    if product in ('social','seo') and 'id="choose"' not in body:
+        caption='A contratação inclui o plano e a implantação única de R$ 790 por marca.' if product=='social' else 'Gestão de um domínio, sem implantação. A auditoria avulsa é separada.'
+        section=form81(product,catalog80()).replace('id="planos"','id="mensal119"')
+        body+='<section class="shell section"><h2>Adicionar o plano mensal ao pedido</h2><p>'+caption+' Selecione novamente o plano abaixo. Os adicionais da simulação ficam fora deste pedido.</p></section>'+section
+    desc=OFFERS81[product]['short'] if product else""")
     s=change(s,'catalog80',cat)
     s=change(s,'cart80',cart)
     s=change(s,'form81',agentform)
@@ -96,7 +102,8 @@ def configure119():
     a['qa']=[('Como é calculada a mensalidade?','O preço corresponde ao plano e a R$ 290 por agente adicional. As funções podem se repetir. O consumo de IA é pago pelo cliente diretamente à OpenAI.')]+list(a['qa'][1:])
     a['lead']='Escolha a quantidade de agentes e distribua as funções. Configure o tom de voz, os limites e a transferência para a equipe.'
     # JS de seleção. As opções entram em uma única linha mensal e são revalidadas no servidor.
-    s=JS81
+    rates={k:catalog80()[k] for k in ('seo','social')}
+    s=once(JS81,'product=cat[k];','product=('+json.dumps(rates,ensure_ascii=True)+')[k]||cat[k];')
     s=once(s,"Array.isArray(x)&&x.includes(b.value)","Array.isArray(x)&&x[0]===b.value")
     s=once(s," let x=cart[k];",""" let x=cart[k];
  if(isTeam&&Array.isArray(x)&&x.length===3&&Array.isArray(x[2])&&Object.hasOwn(product.choices,x[0])){
@@ -249,7 +256,14 @@ def qa119(g):
     p=g['preview119'](dict(rev=1,sha='qa',body='<!doctype html><html><head><style>proprietario</style></head><body><h1 id="interno">Revisão</h1><script>proprietario</script></body></html>'))
     assert p['body']=='<p>Revisão</p>'
     print('CHECK entrega privada sem arquivo original OK')
+    for k in ('PAGE75','PAGE76'):
+        assert 'Math.max(17000,Math.round(terms.media/5))' not in g.get(k,'') and 'mínimo de R$ 170.' not in g.get(k,'')
     cat=g['catalog80']()
+    if 'SOCIAL838' in g:
+        for code in ('agents','seo','social'):
+            page=g['site81'](g['path81'](code),'local')
+            print('CHECK via',code,page.count('id="choose"'),page.count('id="buy"'),page.count('id="added"'),'role119' in page)
+            assert page.count('id="choose"')==page.count('id="buy"')==1 and 'id="added"' in page and 'role119' in page
     form=g['form81']('agents',cat)
     assert form.count('name="choice"')==4 and form.count('name="role119"')==4 and '10% de desconto' not in form
     quote=lambda **d:g['cart80'](d,10,'2026-12-27')
