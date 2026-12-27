@@ -6,7 +6,7 @@ def adapt127(g):
     from html import escape
     assert not g['PROD56'] and g['ENV56']=='dev'
     def exact(s,a,b):
-        if s.count(a)!=1:raise ValueError('ponto127 '+str(len(a))+' '+str(s.count(a)))
+        if s.count(a)!=1:raise ValueError('ponto '+format(len(a),'010x')+' n='+str(s.count(a)))
         return s.replace(a,b,1)
     def style(h):
         i=h.index('</style>')
@@ -109,7 +109,7 @@ def adapt127(g):
   nav.push(['consumo','Consumo','report'],['ampliar','Contratar e ampliar','grid']);
   const pending=!w.active, entries=pending?nav.filter(x=>['home','consumo','ampliar'].includes(x[0])):nav;
   if(tab==='ampliar'||tab==='consumo'||pending){
-    const used=(w.posts||[]).filter(x=>x.at?.startsWith(month)&&x.status!=='Recusado'),limits=plans[w.plan]||[];
+    const used=(w.posts||[]).filter(x=>x.at?.startsWith(month)&&x.status!=='Recusado'),limits=(w.price118||typeof legacy118==='undefined'?plans:legacy118)[w.plan]||[];
     const counts=[['Feed e carrossel',['Feed','Carrossel']],['Stories',['Story']],['Reels',['Reel']]].map(([label,f],i)=>{
        const total=limits[i+1],n=used.filter(x=>f.includes(x.format)).length;
        return item(label,n+(total==null?' peças':' de '+total+' peças'))+(total>0?'<progress value="'+Math.min(total,n)+'" max="'+total+'"></progress>':'')
@@ -120,14 +120,15 @@ def adapt127(g):
   }
  }
  """+h[j:]
-    h=exact(h,"case 'plan':","case 'plan':if(!admin&&!fin)return location.assign(portal+'/contratar/#ampliar/social');")
+    h=h.replace("case 'plan':","case 'plan':if(!admin&&!fin)return location.assign(portal+'/contratar/#ampliar/social');")
+    h=h.replace("await action('plan',q.get('plano'))","location.assign(portal+'/contratar/#ampliar/social')")
     g['PAGE74']=style(h)
     real=g['api74']
     @functools.wraps(real)
-    def api127(h,a,b,fin,media):
+    def api127(h,a,b,fin,media,*args,**kw):
         client=not fin and a and not a.get('admin')
         if client and b.get('op') in ('contract','renew','pay','cancel','demo'):g['must74'](False,'Continue pelo Portal.',403)
-        z=real(h,a,b,fin,media)
+        z=real(h,a,b,fin,media,*args,**kw)
         if client and isinstance(z,dict) and isinstance(z.get('w'),dict):
             z=dict(z,w=dict(z['w']))
             for key in ('items','receipts','costs','history','invoices','contracts'):z['w'].pop(key,None)
