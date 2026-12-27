@@ -44,11 +44,25 @@ def pacote(ref):
 def montar(base,fix):
     marker=b'ADMIN79=adminTela110(ADMIN79)'
     check(base.count(marker)==1 and b'hu111(' not in base and b'def ajustar111(' not in base,'Rever base R110')
+    # A configuração dos canais do Social e a dos formulários tinham o mesmo
+    # nome global. Isolar somente a definição e a chamada de edição dos projetos.
+    check(base.count(b'def config24(k,net):')==1 and b'configProjeto111' not in base,'Rever montagem dos canais')
+    for ref in (b'def config24(a,b):',b"if op=='edit':c=config24(a,b)"):
+        check(base.count(ref)==1,'Rever formulário de projeto')
+        base=base.replace(ref,ref.replace(b'config24',b'configProjeto111'),1)
+    check(b'config24(a,b)' not in base and base.count(b'configProjeto111(a,b)')==2,'Rever chamadas dos projetos')
     src=base.replace(marker,marker+b'\n'+fix.encode()+b"\nif ENV56=='dev' and not PROD56:\n    ADMIN79=ajustar111(ADMIN79)\n",1)
     compile(src,'conta-dev-111','exec')
     return src
 def ensaio(src,tests):
     code="g={'__name__':'qa'}\nexec("+repr(src.decode())+",g)\n"+tests+"\nensaio111(g)\n"
+    code+="""
+assert g['config24'].__code__.co_varnames[:2]==('k','net')
+assert g['configProjeto111'].__code__.co_varnames[:2]==('a','b')
+assert 'configProjeto111' in g['change24'].__code__.co_names
+assert 'config24' not in g['change24'].__code__.co_names
+print('QA111 Configuracao de projeto e canais do Social separadas OK')
+"""
     p=subprocess.run(['runuser','-u','imagine-conta21','-g','www-data','-G','imagine-conta21','--','python3','-IBu','-'],
         input=code.encode(),capture_output=True,timeout=70)
     for line in p.stdout.decode(errors='replace').splitlines():
