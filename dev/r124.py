@@ -23,7 +23,14 @@ def web124(src,wa,domain):
     part=src[idx:src.index('listen 443',idx)]
     fallback='location / { include /etc/nginx/snippets/imagine-preview.conf; }'
     assert part.count(fallback)==1 and 'location = / {' not in part
-    src=only(src,part,only(part,fallback,'location / { if ($request_uri = "/") { return 303 "/contratar/#inicio"; } include /etc/nginx/snippets/imagine-preview.conf; }'))
+    # A regra é exclusiva do servidor TLS do Portal. Não se aplica a links com
+    # parâmetros, outros métodos ou documentos nos blocos de prévia.
+    assert 'entrada124' not in src and 'imagine-portal-' in part
+    direct='''
+    set $entrada124 "$request_method:$request_uri";
+    if ($entrada124 ~ "^(GET|HEAD):/$") { return 303 "/contratar/#inicio"; }
+'''
+    src=src[:tls[0].end()]+direct+src[tls[0].end():]
     root='location / { proxy_set_header'
     pos=wa.index(root)
     assert wa.count(root)==1 and 'server_name whatsapp-dev.'+domain+';' in wa[:pos] and 'listen 443' in wa[:pos] and 'location = / {' not in wa
