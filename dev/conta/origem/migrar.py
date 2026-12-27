@@ -58,10 +58,17 @@ def privado107(path,body,headers):
     # Somente as três operações de autenticação do provedor de identidades.
     # Não repassa URL, query, cabeçalhos ou corpo arbitrários do navegador.
     from http.client import HTTPConnection
-    conn=HTTPConnection('127.0.0.1',18087,timeout=7)
+    # Assim como native21, identifica o destino privado pelo nome cadastrado
+    # para esse serviço. Nenhum valor de roteamento é fornecido pelo usuário.
+    require(APPS[WA]==18087 and ORIGIN[WA]=='https://whatsapp-dev.imaginecomunica.com.br')
+    require(headers['Host']==URL107[8:])
+    if path!='sessao107':require(headers['Origin']==URL107)
+    internal=dict(headers,Host=ORIGIN[WA][8:])
+    if path!='sessao107':internal['Origin']=ORIGIN[WA]
+    conn=HTTPConnection('127.0.0.1',APPS[WA],timeout=7)
     try:
         conn.request('GET' if path=='sessao107' else 'POST','/atendimento/'+AUTENTICAR107[path],
-                     body=body,headers=headers)
+                     body=body,headers=internal)
         resp=conn.getresponse()
         data=resp.read(65537)
         require(len(data)<=65536 and resp.status in (200,201,202,401,403,419,422,429))
