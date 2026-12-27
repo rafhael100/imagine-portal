@@ -51,6 +51,28 @@ body .bar90:has(a[data-return122]) .crumb90{min-width:0}
  .shell header:has(a[data-return122]){padding:9px 14px}
  #workspace352 header .top:has(a[data-return122]){gap:6px}
 }
+/* A primeira ação fica alinhada mesmo quando as barras laterais têm larguras diferentes. */
+body{--left122:calc(236px + clamp(16px,3vw,52px));--rail122:236px}
+.layout>div>header:has(a[data-return122]),.shell>header:has(a[data-return122]){padding:12px calc(var(--left122) - var(--rail122));min-height:68px;align-items:flex-start}
+.shell>header:has(a[data-return122]){--rail122:228px}
+.shell>header:has(a[data-return122])>.row:has(a[data-return122]){align-self:flex-start;align-items:center}
+#workspace352 header .top:has(a[data-return122]){margin:0 auto 0 calc(var(--left122) - 237px);width:calc(100% - var(--left122) + 221px);min-height:68px;padding:12px 0;align-items:flex-start}
+body header>nav:has(>a[data-return122]){width:min(1100px,calc(100% - 32px));padding:12px 0;gap:10px}
+body #frame90 .bar90:has(a[data-return122]){padding:12px var(--pad,16px);min-height:68px}
+@media(max-width:1110px){
+ body{--left122:252px;--rail122:206px}
+}
+@media(max-width:1020px){
+ #workspace352 header .top:has(a[data-return122]){width:calc(100% - 32px);margin:0 16px;padding:10px 0;min-height:64px}
+}
+@media(max-width:810px){
+ .shell>header:has(a[data-return122]){padding:10px 16px;min-height:64px}
+ body header>nav:has(>a[data-return122]){padding:10px 0}
+ body #frame90 .bar90:has(a[data-return122]){padding:10px 16px;min-height:64px}
+}
+@media(max-width:780px){
+ .layout>div>header:has(a[data-return122]){padding:10px 16px;min-height:64px}
+}
 @media print{a[data-return122]{display:none!important}}
 """
     def style(h,k):
@@ -121,6 +143,8 @@ body .bar90:has(a[data-return122]) .crumb90{min-width:0}
     marker="""'<div class="bar90">'+btn('menu'"""
     h=one(h,marker,"""'<div class="bar90">'+(['servico','memoria','notas','vencimento'].includes(first)?'"""+user+"""':'')+btn('menu'""",'bar90')
     h=one(h,"back83=()=>link('#aplicativos','← Meus aplicativos','bare')","back83=()=>''",'back83')
+    h=one(h,"""const back='<a href="#inicio">← Voltar ao Portal</a>'""","""const back=''""",'security')
+    h=one(h,"""'<div class="bar90">'+(['servico'""","""'<div class="bar90">'+(first==='seguranca'?'"""+link('#inicio')+"""':['servico'""",'security header')
     g['PAGE80']=style(h,'portal')
 def qa122(g):
     import re,shutil,subprocess
