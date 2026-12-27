@@ -18,16 +18,18 @@ def vinculo110(db,ctx,method,route,query,body,origin,headers,u,s):
             if query=='projeto=agents':return 303,HOME48+'?abrir=agents','redirect',None
             if query and query not in DEST110:return 303,HOME48,'redirect',None
             return
-        if query=='projeto=agents' and s:
-            must48(permits48(u,CENT48,'consultar'))
-            return
+        if query=='projeto=agents':
+            if s:
+                must48(permits48(u,CENT48,'consultar'))
+                return
+            query='vincular110=agents'
         if query.startswith('vincular110='):
             dest=query[len('vincular110='):]
             must48(dest in TARGETS110|{'inicio'})
             raw=token()
             key=IAM.ticket('partida110',digest(raw),ctx.device,dest)
             return 200,*exchange48(HOME48+'vinculo110',{'key':key}),cookie(STATE110,raw,80)
-        nextq='abrir=agents' if query=='projeto=agents' else query if query in DEST110 else ''
+        nextq=query if query in DEST110 else ''
         return 303,HOME48+('?'+nextq if nextq else ''),'redirect',None
     if route not in ('vinculo110','retorno110'):return
     must48(not query and method=='POST' and headers.get('Content-Type')=='application/x-www-form-urlencoded')

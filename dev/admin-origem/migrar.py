@@ -4,7 +4,7 @@ from pathlib import Path
 OPS=Path('/var/lib/imagine-ops')
 HERE=Path(__file__).resolve().parent
 V108='ee3c09468cc5ae6bb2c4bff1a3fc16800cd6be7f48c1c01bbb3ea600180e4005'
-HASHES={'https.py': 'be16c53e22259fc31fb56b0811b5756669528ba0c95196215faf73f15e38f648', 'central.py': '46fa13d22044e580c685df13dcbeef14a65798c84ae6f3ec8499428dca2ad0f5', 'integrar.py': '4e849c9dec12bc8968c806723609950aa39f7e821baf8f2b2e6c24a82ba75e70', 'interface.js': 'e1eec15be50a3b38741ef2c4f40b441fc0333b708a220e76103fa52ac9385ec8', 'rotas.conf': 'a9d0136b5adc3898be46914341811c9bbd833c2975aa704fdc3b5e7388289119', 'qa.py': '7633d90998a75e887338c40366063214ea29eb7f843461fb678f0108864f09bb'}
+HASHES={'https.py': 'be16c53e22259fc31fb56b0811b5756669528ba0c95196215faf73f15e38f648', 'central.py': '69dba2a29b0271876962bc47542a0538cb30cb077f3d45f5d0ad9382962851e9', 'integrar.py': '349279f0fa0413f74394f164fde30261ecac593c1143c49865b7ed1d66730b21', 'interface.js': 'e1eec15be50a3b38741ef2c4f40b441fc0333b708a220e76103fa52ac9385ec8', 'rotas.conf': 'a9d0136b5adc3898be46914341811c9bbd833c2975aa704fdc3b5e7388289119', 'qa.py': 'fdeedeb6ee317d5e86ba4e1ff899c90faeffa28a8dc3f29f74f63fabe17dd070'}
 V109='4804182048c2aa1c74c474a9e8c8f4b62e06f5e333ad2b9f8efa3d435e2423bb'
 def ensure(ok,msg):
     if not ok:raise RuntimeError(msg)

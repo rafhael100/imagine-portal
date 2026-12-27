@@ -31,13 +31,15 @@ def integrate(raw,files):
     app=CENT48 if principal else next(p for p,url0 in URL48.items() if url0=='https://'+host)"""),
       ('central=app==CENT48','central=principal'),
       ('post and origin==URL48[app]', 'post and origin==(ADMIN110 if principal else URL48[app])'),
-      ('result=api48(db,ctx,b,service)',"""if app==CENT48 and not principal:
+      ('b=json.loads(body)',"""b=json.loads(body)
+                    if app==CENT48 and not principal:
                         must48(b.get('act') not in ('adminPasswordDev','adminCodeDev','adminCancelDev','access','activate','setup','recover','keyStart','keyEnd','addKey','finishKey'))
-                    result=api48(db,ctx,b,service)
-                    if principal and b.get('act')=='init' and result.get('user'):
+                    """.rstrip()),
+      ("return 200,json.dumps(result),'json',ctx.set","""if principal and b.get('act')=='init' and result.get('user'):
                         _,current=IAM.lookup(db,AUTH110,readcookie48(ctx.cookies),ctx.device,False)
                         must48(current)
-                        result['vincular110']=not current.get('linked110')"""),
+                        result['vincular110']=not current.get('linked110')
+                    return 200,json.dumps(result),'json',ctx.set"""),
       ('IAM.lookup(db,app,readcookie48(ctx.cookies),ctx.device)','IAM.lookup(db,ctx.login110,readcookie48(ctx.cookies),ctx.device)'),
       ('if u:ctx.actor=u[\'email\']',"""if u:ctx.actor=u['email']
                 transfer=vinculo110(db,ctx,method,route,url.query,body,origin,head,u,s)
@@ -57,7 +59,9 @@ def adminTela110(h):
     change('<html ','<html data-admin-origin="110" ')
     change("data=await api('init');user=data.user;","data=await api('init');user=data.user;"+%r)
     # Conservar os endereços dos produtos nativos mesmo depois de mudar HOME48.
-    h=h.replace("data.home+'?projeto=agents'",repr(NATIVE110+'?projeto=agents'))
+    change("data.home+'?projeto=agents'",repr(NATIVE110+'?projeto=agents'))
+    if 'social' in PROJECT48 and h.count(',data.home).href')!=2:raise RuntimeError('Rever Social e Financeiro')
+    h=h.replace(',data.home).href',','+repr(NATIVE110)+').href')
     h=h.replace("data.home.replace('/imagine-admin/'",repr(NATIVE110)+".replace('/imagine-admin/'")
     return h
 ADMIN79=adminTela110(ADMIN79)

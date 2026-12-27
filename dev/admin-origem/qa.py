@@ -73,6 +73,13 @@ def qa110(g):
         assert not intro(main,primary)['vincular110']
         assert req(agents,'retorno110',back,sid(first),main,True)[0]==403
         assert req(agents,'?projeto=agents',cookie=native)[0]==200
+        missing=req(agents,'?projeto=agents')
+        again=fields(missing,home+'vinculo110')
+        trip=fields(req(main,'vinculo110',again,primary,agents,True),agents+path+'retorno110')
+        final=req(agents,'retorno110',trip,sid(missing),main,True)
+        assert final[:2]==(303,home+'?abrir=agents') and not intro(agents,native)['user']
+        native=sid(final)
+        assert req(agents,'?projeto=agents',cookie=native)[0]==200
         print('QA110 Admin e Agentes | acesso, isolamento, troca única e origem OK')
         returns=[]
         for p,origin in origins.items():
