@@ -16,7 +16,9 @@ def change(s,name,fix):
     return s[:i]+indent(fix(dedent(s[i:j])),pad)+s[j:]
 def commerce(s):
     s=once(s,'max(17000,(budget+2)//5)','max(19000,(budget+2)//5)')
-    s=once(s,'Math.max(17000,Math.round(val[c]/5))','Math.max(19000,Math.round(val[c]/5))')
+    s=s.replace('max(17000,(base+2)//5)','max(19000,(base+2)//5)')
+    check(s.count('Math.max(17000,Math.round(val[c]/5))') in (1,2),'calculadoras')
+    s=s.replace('Math.max(17000,Math.round(val[c]/5))','Math.max(19000,Math.round(val[c]/5))')
     for suffix in (' por canal',' mensais por canal','. Para R$ 1.500',',00 por canal',' por mês'):
         s=s.replace('R$ 170'+suffix,'R$ 190'+suffix)
     s=change(s,'catalog80',lambda x:once(x,'in PLANS74.items()',"""in {'Essencial':[49900,8,8,0],'Profissional':[99900,12,16,4],'Escala':[149000,20,30,8]}.items()"""))
@@ -190,6 +192,10 @@ def rehearsal118(g,r):
         assert '190,00 por canal' in g['BASE82']['performance']
         assert '19000' in g['JS81'] and 'fmt(79000)' in g['JS81']
         assert '790' in g['extras81']('social',g['catalog80']())
+        if 'SOCIAL838' in g:
+            assert [z['fee'] for z in g['SOCIAL838']['plans']]==[49900,99900,149000] and g['SOCIAL838']['setup']==79000
+            assert g['PERF839']['plans'][0]['floor']==19000
+            print('CHECK vitrine 499 999 1490 790 190 OK')
         print('CHECK precos e implantacao OK')
     assert 'data-dev-patch="118"' in g['ADMIN79'] and 'back116' in g['ADMIN79']
     assert 'pagina.html' not in g['ui24'] and 'resultados.csv' in g['ui24']
@@ -201,7 +207,14 @@ def rehearsal118(g,r):
         g['DB']=Path(t)/'tmp'
         g['DB74']=Path(t)/'social'
         g['db48']=lambda:sqlite3.connect(g['DB'])
-        g['init74']()
+        with closing(g['con74']()) as only,only:
+            assert Path(only.execute('pragma database_list').fetchone()[2]).resolve()==g['DB74'].resolve()
+            only.executescript('''
+                create table spaces(k text primary key,v integer,doc text);
+                create table journal(k text,t integer,actor text,op text,ref text,v integer);
+                create table flows74(state text primary key,k text,proof text,exp integer);
+                create table links74(k text primary key,exp integer,data blob);
+            ''')
         cfg=dict(app=g['PROFILE118'][0],secret='x'*32,rev='a')
         g['cfg53']=lambda db:dict(cfg)
         g['cfg74']=lambda:dict(cfg)
@@ -474,6 +487,13 @@ def panels118():
     x=x.replace('O acesso fica protegido por até sete dias.','O acesso pessoal vale até sete dias. O empresarial permite renovação automática, sujeita à validação pela Meta.')
     x=x.replace('O token fica protegido por até sete dias','O acesso pessoal vale até sete dias')
     PAGE74=x
+
+if 'SOCIAL838' in globals() and ENV56=='dev' and not PROD56:
+    SOCIAL838.update(setup=79000,version='social-dev-118')
+    assert len(SOCIAL838['plans'])==3
+    for option118,entry118 in zip(SOCIAL838['plans'],catalog80()['social']['choices'].values()):
+        title118,fee118,posts118,stories118,reels118=entry118
+        option118.update(name=title118,fee=fee118,original=posts118,stories=stories118,reels=reels118,static_posts=posts118-option118['carousels']-reels118)
 '''
 def digest118(b):return hashlib.sha256(b).hexdigest()
 def trusted118(p):
@@ -522,7 +542,7 @@ def atomic118(path,source,dest):
         with open(tmp,'wb') as handle:
             handle.write(dest);handle.flush();os.fsync(handle.fileno())
         check(Path(tmp).read_bytes()==dest and path.read_bytes()==source,'integridade')
-        check(os.stat(tmp)[:3:2][0]==path.stat().st_mode and os.stat(tmp).st_uid==path.stat().st_uid and os.stat(tmp).st_gid==path.stat().st_gid,'metadados')
+        check(os.stat(tmp).st_mode==path.stat().st_mode and os.stat(tmp).st_uid==path.stat().st_uid and os.stat(tmp).st_gid==path.stat().st_gid,'metadados')
         os.replace(tmp,path)
         fd=os.open(path.parent,os.O_DIRECTORY)
         try:os.fsync(fd)
