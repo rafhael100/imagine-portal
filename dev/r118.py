@@ -110,7 +110,8 @@ def tick(s):
                     changed.append(z['id'])
                     continue"""))
 def graph(s,app,relay):
-    s=once(s,"    if message[0]=='social74':","    if message==['version118'] and not PROD56:return {'dev':118}\n    if message[0]=='renew118':return exchange118(*message[1:])\n    if message[0]=='social74':")
+    s=once(s,"    if message[0]=='social74':","    if message[0]=='renew118':return exchange118(*message[1:])\n    if message[0]=='social74':")
+    s=once(s,"    if message==['profile56']:","    if message==['version118'] and not PROD56:return {'dev':118}\n    if message==['profile56']:")
     return once(s,'def answer531(message):','APP118='+repr(app)+'\n'+relay+'\ndef answer531(message):')
 def meta(s):
     def grant(x):
@@ -223,6 +224,9 @@ def rehearsal118(g,r):
         except Exception:return
         raise AssertionError('recusa esperada')
     assert not g['PROD56'] and g['ENV56']=='dev' and not r['PROD56'] and r['ID56']==g['ID56']
+    assert r['answer531'](['version118'])=={'dev':118} and r['answer531'](['profile56'])['profile']==g['ID56']
+    reject(r['answer531'],['renew118'])
+    reject(r['answer531'],['renew118',{},'',False,'wrong'])
     if 'cart80' in g:
         for n,fee in [(70000,19000),(95000,19000),(95003,19001),(300000,60000)]:
             q=g['cart80']({'performance':{'meta_ads':n}},10,'2026-12-27')
