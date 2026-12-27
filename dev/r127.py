@@ -186,6 +186,7 @@ def check127(g):
         assert '/contratar/#consulta/'+k+'/upgrade' in h and '/contratar/#consulta/'+k+'/adicional' in h
     print('CHECK 8 produtos, Portal e Admin OK')
 def info127():
+    import re
     prev=runpy.run_path(str(Path.cwd()/'r124.py'))
     e,(m,paths,domain,get)=prev['setup124']()
     p=Path('/opt/imagine-crm22/crm-private-journey.blade.php')
