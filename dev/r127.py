@@ -170,7 +170,10 @@ def check127(g):
         h=g[key]
         assert 'product127' in h and 'Contratar e ampliar' in h and 'Consumo' in h and 'Voltar ao Portal' in h
         if key=='HTML48':assert 'const ledger=!client49&&' in h and 'Baixar HTML' not in h
-        if key=='PAGE74':assert "nav.push(['/financeiro/'" not in h
+        if key=='PAGE74':
+            assert "}else nav.push(['/financeiro/'" not in h and "nav.push(['consumo','Consumo'" in h
+            print('CHECK Social equipe',h.count("if(can('financeiro'))nav.push(['/financeiro/'"),'fin',h.count("nav.push(['/financeiro/'"))
+            assert h.count("if(can('financeiro'))nav.push(['/financeiro/'")==h.count("nav.push(['/financeiro/'")
         if '25' in key or key.startswith('agent'):assert 'Assinatura e pagamentos' not in h
         print('CHECK',key,'OK')
     for k in g['A24']:
