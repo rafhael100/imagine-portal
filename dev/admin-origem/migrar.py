@@ -4,7 +4,7 @@ from pathlib import Path
 OPS=Path('/var/lib/imagine-ops')
 HERE=Path(__file__).resolve().parent
 V108='ee3c09468cc5ae6bb2c4bff1a3fc16800cd6be7f48c1c01bbb3ea600180e4005'
-HASHES={'https.py': 'be16c53e22259fc31fb56b0811b5756669528ba0c95196215faf73f15e38f648', 'central.py': '69dba2a29b0271876962bc47542a0538cb30cb077f3d45f5d0ad9382962851e9', 'integrar.py': '349279f0fa0413f74394f164fde30261ecac593c1143c49865b7ed1d66730b21', 'interface.js': 'e1eec15be50a3b38741ef2c4f40b441fc0333b708a220e76103fa52ac9385ec8', 'rotas.conf': 'a9d0136b5adc3898be46914341811c9bbd833c2975aa704fdc3b5e7388289119', 'qa.py': 'fdeedeb6ee317d5e86ba4e1ff899c90faeffa28a8dc3f29f74f63fabe17dd070'}
+HASHES={'https.py': 'be16c53e22259fc31fb56b0811b5756669528ba0c95196215faf73f15e38f648', 'central.py': '69dba2a29b0271876962bc47542a0538cb30cb077f3d45f5d0ad9382962851e9', 'integrar.py': '349279f0fa0413f74394f164fde30261ecac593c1143c49865b7ed1d66730b21', 'interface.js': 'e1eec15be50a3b38741ef2c4f40b441fc0333b708a220e76103fa52ac9385ec8', 'rotas.conf': 'ab26e3f5787b3559d04495b5935d951a815a51e96d7728f6e099c6dc3ab6ab82', 'qa.py': 'fdeedeb6ee317d5e86ba4e1ff899c90faeffa28a8dc3f29f74f63fabe17dd070'}
 V109='4804182048c2aa1c74c474a9e8c8f4b62e06f5e333ad2b9f8efa3d435e2423bb'
 def ensure(ok,msg):
     if not ok:raise RuntimeError(msg)
@@ -89,7 +89,11 @@ def main(mode,ref=''):
         is_on=active==target
         ensure(active==base or is_on,'A Conta mudou')
         if mode!='back':tls['guard']()
-        ensure(tls['read'](conf)==(live if is_on else tls['TLS']),'Conferir origem do Admin')
+        prior_rules=files['rotas.conf'][files['rotas.conf'].index('    location = / {'):]
+        ensure(r['digest'](prior_rules.encode())=='a9d0136b5adc3898be46914341811c9bbd833c2975aa704fdc3b5e7388289119','Rever regra de compatibilidade')
+        prior=tls['TLS'].replace('    # ROTAS AUTORIZADAS',prior_rules.rstrip())
+        update=is_on and tls['read'](conf)==prior
+        ensure(tls['read'](conf)==((prior if update else live) if is_on else tls['TLS']),'Conferir origem do Admin')
         original=HERE/'nginx.before'
         if mode=='back' and not is_on:return
         if is_on or backup.exists():ensure(safe(backup).read_bytes()==base,'Backup da Conta divergente')
@@ -97,8 +101,8 @@ def main(mode,ref=''):
         def health():
             subprocess.run(['systemctl','is-active','--quiet','imagine-conta21'],check=True)
             on=path.read_bytes()==target
-            ensure(tls['read'](conf)==(live if on else tls['TLS']),'Conferir host')
-            check_routes(s['request'],on)
+            ensure(tls['read'](conf)==((prior if update else live) if on else tls['TLS']),'Conferir host')
+            check_routes(s['request'],on,update)
             s['probe'](True)
         def restart():
             x.ns['restart']()
@@ -110,7 +114,20 @@ def main(mode,ref=''):
             s['rehearsal'](target)
             r['render'](target)
             health()
-        ensure(mode!='verify' or is_on,'Ainda não ativado')
+        ensure(mode!='verify' or (is_on and not update),'Ainda não ativado')
+        if mode=='apply' and update:
+            snap=HERE/'nginx.r110'
+            if not snap.exists():tls['put'](snap,None,prior)
+            ensure(tls['read'](snap)==prior and path.read_bytes()==target,'Verificar backup do host')
+            tls['switch'](prior,live)
+            update=False
+            try:health()
+            except BaseException:
+                tls['switch'](live,prior)
+                update=True
+                health()
+                raise
+            print('Atalho validado sem reiniciar a Conta Dev',flush=True)
         if mode=='apply' and not is_on:
             for name,b in ((backup,base),(original,tls['TLS'].encode())):
                 if not name.exists():
@@ -122,7 +139,7 @@ def main(mode,ref=''):
             print('Backups R109 e Nginx verificados',flush=True)
         if (mode=='apply' and not is_on) or mode=='back':
             src,dst=(target,base) if is_on else (base,target)
-            before,after=(live,tls['TLS']) if is_on else (tls['TLS'],live)
+            before,after=((prior if update else live),tls['TLS']) if is_on else (tls['TLS'],live)
             def write(b):
                 ensure(path.read_bytes()==(src if b==dst else dst),'Versão mudou')
                 env['new106'](path,b)
@@ -141,12 +158,18 @@ with closing(g['db48']()) as d:
     assert not d.execute('select 1 from keys48 limit 1').fetchone(), 'Revisar compatibilidade WebAuthn antes da troca'
 """
 
-def check_routes(request,on):
+def check_routes(request,on,update=False):
     home='https://admin-dev.imaginecomunica.com.br'
     old='https://agents-dev.imaginecomunica.com.br'
     path='/imagine-admin/'
     start=(home if on else old)+path
     if on:
+        technical='/via-conta/administracao'
+        request(old,technical)
+        if not update:
+            h,_=request(home,technical+'?ignorar=1',303)
+            ensure('location: '+old+technical+'\r' in h.lower()+'\r','Rever destino técnico')
+            print('Atalho técnico dos Agentes OK',flush=True)
         for addr,where in [(home,'/'),(old,path),(old,path+'?abrir=sites')]:
             h,_=request(addr,where,303)
             ensure('location: '+start+('?abrir=sites' if '?' in where else '')+'\r' in h.lower()+'\r','Rever retorno do Admin')
