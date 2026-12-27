@@ -162,12 +162,55 @@ def meta(s):
     return change(s,'loop74',lambda x:once(x,'try:tick74()','try:tick74();schedule118()'))
 def source118(s,ids,rotation,surfaces,helpers):
     check(len(set(ids))==len(ids)==3 and all(re.fullmatch('[1-9][0-9]{3,24}',i) for i in ids),'perfil')
-    for step in (commerce,school,sites,tick,meta):
+    for step in (commerce,school,sites,tick,meta,direct118):
         print('preparando',step.__name__,flush=True)
         s=step(s)
     anchor='    ADMIN79=ajustar111(ADMIN79)'
     hook='\nif ENV56=="dev" and not PROD56:\n'+indent('PROFILE118='+repr(tuple(ids))+'\n'+helpers+'\n'+SCHOOL+'\n'+rotation+'\n'+surfaces+'\nui118()\npanels118()\n','    ')
     return once(s,anchor,anchor+hook)
+def direct118(s):
+    def fix(x):
+        x=once(x,"        must74(plan in PLANS74", """        offers=catalog80()['social']['choices']
+        must74(b.get('price118')==118 and plan in offers,'Atualize a página e confira a mensalidade e a implantação.',409)
+        must74(plan in offers""")
+        x=once(x,"        w.update(plan=plan,enabled=True,since='',end='')","""        w.update(plan=plan,enabled=True,since='',end='',price118=offers[plan][1])
+        w['items'].append(dict(item74('Social · Implantação única',79000,'social'),setup118=True))""")
+        x=x.replace("PLANS74[plan][0]","w['price118']").replace("version='R74 Dev',price=w['price118']","version='R118 Dev',setup118=79000,price=w['price118']")
+        x=once(x,"PLANS74[w['plan']][0]","socialPrice118(w)")
+        x=once(x,"        total=sum(i['amount'] for i in picks)","""        if any(i['source']=='social' for i in picks):
+            must74(all(i['id'] in ids for i in w['items'] if i['source']=='social' and i['state']=='open'),'Selecione a implantação e a mensalidade do Social juntas.',409)
+        total=sum(i['amount'] for i in picks)""")
+        return once(x,"            if i['source']=='social':\n                base=", "            if i['source']=='social' and not i.get('setup118'):\n                base=")
+    s=change(s,'finance74',fix)
+    s=s.replace("amount=PLANS74[sw['plan']][0]","amount=socialPrice118(sw)")
+    return s
+
+def testDirect118(g):
+    if not 'catalog80' in g:return
+    g['billing74']=lambda *a:[]
+    for plan,fee in [('Essencial',49900),('Profissional',99900),('Escala',149000)]:
+        w=g['empty74']()
+        change=lambda op,**b:g['finance74'](None,w,'test',b,op)
+        try:change('contract',terms=True,plan=plan)
+        except g['Err74']:pass
+        else:raise AssertionError('aceite antigo')
+        change('contract',terms=True,plan=plan,price118=118)
+        assert [z['amount'] for z in w['items']]==[79000,fee]
+        both=[x['id'] for x in w['items']]
+        try:change('pay',ids=both[1:],total=fee,confirm=True)
+        except g['Err74']:pass
+        else:raise AssertionError('implantacao pendente')
+        change('pay',ids=both,total=fee+79000,confirm=True)
+        assert w['end']==g['due36'](g['day74'](),1)
+        change('renew')
+        assert [z['amount'] for z in w['items']]==[79000,fee,fee]
+    w=g['empty74']()
+    w.update(plan='Essencial',enabled=True,end=g['day74']())
+    change('renew')
+    assert w['items'][-1]['amount']==49000
+    print('CHECK social 3 planos, pagamento inicial e renovacao anterior OK')
+    x=g['PAGE74']
+    print('CHECK tela plano',x.count('price118:118'),x.count('plans=@@PLANS@@'),x.count('legacy118'),x.count('Implantação única de R$ 790'),x.count('contract'))
 
 def rehearsal118(g,r):
     import json,sqlite3,time,tempfile,os
@@ -494,6 +537,24 @@ if 'SOCIAL838' in globals() and ENV56=='dev' and not PROD56:
     for option118,entry118 in zip(SOCIAL838['plans'],catalog80()['social']['choices'].values()):
         title118,fee118,posts118,stories118,reels118=entry118
         option118.update(name=title118,fee=fee118,original=posts118,stories=stories118,reels=reels118,static_posts=posts118-option118['carousels']-reels118)
+
+def socialPrice118(w):
+    return w.get('price118') or PLANS74[w['plan']][0]
+def directUI118():
+    global PAGE74
+    choices=catalog80()['social']['choices']
+    PLANS74['Escala']=choices['Escala'][1:]
+    # Mantém a tabela anterior na área de acompanhamento. Só os novos pedidos usam a oferta atual.
+    x=PAGE74
+    if 'plans=@@PLANS@@' in x:
+        encoded=json.dumps({k:v[1:] for k,v in choices.items()},ensure_ascii=True)
+        x=x.replace('plans=@@PLANS@@','legacy118=@@PLANS@@,plans='+encoded)
+        x=x.replace('plans[w.plan]',"(w.price118?plans:legacy118)[w.plan]")
+        x=x.replace("api(op,{plan:id,terms:true})","api(op,{plan:id,terms:true,price118:118})")
+        x=x.replace('Plano mensal de teste por','Implantação única de R$ 790. Plano mensal de teste por')
+        x=x.replace('por mês</small></div><p>\x24{f} posts','por mês</small></div><p>Implantação única de R$ 790</p><p>\x24{f} posts')
+    PAGE74=x
+if 'catalog80' in globals():directUI118()
 '''
 def digest118(b):return hashlib.sha256(b).hexdigest()
 def trusted118(p):
@@ -531,7 +592,7 @@ if g.get('DB74') and Path(g['DB74']).is_file():
     conn.close()
 print('CHECK superficies',[(n,g.get(n,'').count('mode118'),g.get(n,'').count('enterprise118')) for n in ['ADMIN79','HTML48','PAGE74']])
 """
-    code+=inspect.getsource(rehearsal118)+"\nrehearsal118(g,r)\n"
+    code+=inspect.getsource(testDirect118)+inspect.getsource(rehearsal118)+"\nrehearsal118(g,r)\ntestDirect118(g)\n"
     run118local(code)
 def atomic118(path,source,dest):
     check(path.read_bytes()==source,'troca concorrente')
