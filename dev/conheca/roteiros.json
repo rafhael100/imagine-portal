@@ -1,0 +1,404 @@
+{
+  "crm": [
+    "CRM",
+    "Saiba quem precisa de retorno hoje e de onde veio cada venda.",
+    [
+      [
+        "Funil de vendas",
+        "Ana pediu um orçamento pelo WhatsApp. Quem vai dar continuidade à conversa? Mova o pedido para a negociação.",
+        "A equipe sabe quem atender e em que etapa está cada negociação.",
+        "Mover para negociação",
+        "Ana Ribeiro entrou em Negociação.",
+        "kanban"
+      ],
+      [
+        "Próximo contato",
+        "Ana quer conversar amanhã. Marque o retorno para as dez e deixe a tarefa com Bruno.",
+        "Cada retorno ganha um horário e um responsável.",
+        "Agendar retorno",
+        "Bruno · Amanhã às 10h",
+        "agenda"
+      ],
+      [
+        "Origem dos contatos",
+        "O pedido veio pelo WhatsApp, mas onde Ana descobriu a loja? Abra o caminho que ela percorreu.",
+        "Você consegue ligar cada contato à campanha que despertou o interesse.",
+        "Ver origem",
+        "Busca no Google → Anúncio de mesas → WhatsApp",
+        "origem"
+      ],
+      [
+        "Jornadas inteligentes",
+        "O orçamento saiu e ainda não houve resposta. Experimente programar uma tarefa para dois dias depois.",
+        "A equipe mantém a conversa em andamento sem depender da memória.",
+        "Simular jornada",
+        "Proposta enviada → 2 dias sem resposta → Lembrar Bruno",
+        "fluxo"
+      ],
+      [
+        "Agente de IA",
+        "Bruno vai retomar a conversa. Que tal encontrar em segundos o que Ana já explicou ao agente?",
+        "O cliente evita repetir a história quando muda de atendente.",
+        "Resumir conversa",
+        "Ana quer uma mesa para seis pessoas e entrega em Fortaleza.",
+        "chat"
+      ],
+      [
+        "Relatórios",
+        "De onde vieram as vendas da semana? Compare os canais antes de decidir onde investir.",
+        "Você vê quais canais geraram pedidos fechados.",
+        "Comparar canais",
+        "Google · 8 vendas   /   Instagram · 5   /   Indicações · 3",
+        "grafico"
+      ]
+    ]
+  ],
+  "whatsapp": [
+    "WhatsApp",
+    "Distribua conversas e acompanhe cada atendimento até a solução.",
+    [
+      [
+        "Caixa de entrada",
+        "Ana escreveu para a loja. Duas pessoas abriram a mensagem. Quem vai responder? Escolha o responsável.",
+        "Cada conversa tem um dono e a equipe evita respostas em duplicidade.",
+        "Atribuir a Bruno",
+        "Bruno assumiu o atendimento de Ana.",
+        "chat"
+      ],
+      [
+        "Resposta rápida",
+        "A pergunta é sobre entrega. Experimente preparar uma resposta que a equipe possa adaptar antes de enviar.",
+        "Você ganha tempo nas dúvidas que se repetem.",
+        "Montar resposta",
+        "Oi, Ana! Qual é o seu bairro? Vou conferir o prazo de entrega.",
+        "chat"
+      ],
+      [
+        "Fila de atendimento",
+        "A conversa agora depende da logística. Transfira o histórico junto com a pergunta.",
+        "Ana continua o atendimento do ponto em que parou.",
+        "Transferir para Entregas",
+        "Fila Entregas · Histórico preservado",
+        "fluxo"
+      ],
+      [
+        "Retornos",
+        "O prazo ficou combinado. Agende a confirmação com a cliente.",
+        "A equipe vê o próximo compromisso sem procurar mensagens antigas.",
+        "Criar tarefa",
+        "Confirmar entrega com Ana · Sexta, 14h",
+        "agenda"
+      ]
+    ]
+  ],
+  "agents": [
+    "Agentes de IA",
+    "Treine um agente para tirar dúvidas e encaminhar casos à equipe.",
+    [
+      [
+        "Escolher função",
+        "É sábado à noite e Ana quer saber se a loja entrega. Escolha um agente para o primeiro atendimento.",
+        "Seu cliente consegue iniciar a conversa mesmo fora do expediente.",
+        "Escolher atendimento",
+        "Lia · Atendimento e triagem",
+        "fluxo"
+      ],
+      [
+        "Treinamento",
+        "A resposta precisa seguir as regras da loja. Veja como uma orientação muda o atendimento.",
+        "Sua equipe define quais informações o agente pode usar.",
+        "Testar orientação",
+        "Entregamos em Fortaleza. Qual é o seu bairro, Ana?",
+        "chat"
+      ],
+      [
+        "Atendimento humano",
+        "Ana pediu uma condição especial. Vamos encaminhar o caso para alguém que possa decidir.",
+        "O responsável recebe o contexto antes de assumir a negociação.",
+        "Simular transferência",
+        "Bruno recebeu o pedido de desconto para revisão.",
+        "chat"
+      ],
+      [
+        "Controle de uso",
+        "Que tal acompanhar o consumo antes que ele ultrapasse o limite definido?",
+        "O gestor consegue planejar o uso do agente.",
+        "Simular alerta",
+        "Alerta aos 80% do limite · Gestor avisado na simulação",
+        "grafico"
+      ]
+    ]
+  ],
+  "performance": [
+    "Performance",
+    "Compare campanhas pelo custo de cada contato recebido.",
+    [
+      [
+        "Planejamento",
+        "A loja quer receber orçamentos de mesas. Comece escolhendo o objetivo da campanha.",
+        "A equipe avalia a campanha pelo resultado que importa para o negócio.",
+        "Escolher orçamentos",
+        "Objetivo · Pedidos de orçamento",
+        "fluxo"
+      ],
+      [
+        "Comparar canais",
+        "Com a mesma verba de trezentos reais, um canal trouxe vinte contatos e outro trouxe doze. Vamos comparar o custo.",
+        "Você entende quanto precisou investir para gerar cada conversa.",
+        "Calcular custo por contato",
+        "Google · R$ 15 por contato   /   Meta · R$ 25",
+        "grafico"
+      ],
+      [
+        "Revisão",
+        "O anúncio promete entrega imediata. A equipe da loja prefere confirmar o prazo por bairro.",
+        "Você revisa o argumento de venda antes de anunciar.",
+        "Revisar chamada",
+        "Consulte o prazo de entrega para seu bairro.",
+        "pagina"
+      ],
+      [
+        "Resultados",
+        "E se a campanha com menos contatos tiver gerado mais vendas? Veja o resultado com o CRM.",
+        "Você considera as vendas fechadas ao rever o investimento.",
+        "Cruzar com o CRM",
+        "Meta · 4 vendas   /   Google · 3 vendas",
+        "grafico"
+      ]
+    ]
+  ],
+  "social": [
+    "Redes sociais",
+    "Planeje o mês e revise o conteúdo antes da publicação.",
+    [
+      [
+        "Calendário",
+        "A coleção nova chega na sexta. Qual é o melhor dia para começar a apresentá-la?",
+        "Você antecipa a divulgação de datas importantes para a loja.",
+        "Reservar quarta-feira",
+        "Quarta, 18h · Prévia da coleção",
+        "agenda"
+      ],
+      [
+        "Revisão de conteúdo",
+        "A foto está pronta, mas falta dizer como reservar uma mesa. Inclua essa orientação na legenda.",
+        "Quem vê a publicação entende qual é o próximo passo.",
+        "Ajustar legenda",
+        "Gostou da mesa Ipê? Fale com a gente para reservar.",
+        "pagina"
+      ],
+      [
+        "Aprovações",
+        "Confira a versão ajustada e dê o seu parecer aqui na demonstração.",
+        "A equipe identifica qual versão está pronta para o calendário.",
+        "Simular aprovação",
+        "Conteúdo aprovado na prévia · Nenhuma publicação enviada",
+        "fluxo"
+      ],
+      [
+        "Desempenho",
+        "Qual conteúdo despertou mais interesse na coleção? Compare as conversas iniciadas por tema.",
+        "Você encontra assuntos que vale a pena repetir.",
+        "Comparar temas",
+        "Bastidores · 14 conversas   /   Catálogo · 8",
+        "grafico"
+      ]
+    ]
+  ],
+  "site": [
+    "Site completo",
+    "Organize páginas, revise o projeto e facilite os pedidos de orçamento.",
+    [
+      [
+        "Mapa do site",
+        "Ana quer comparar modelos antes de pedir um orçamento. Organize os produtos em uma página própria.",
+        "O visitante encontra o que procura com menos cliques.",
+        "Adicionar catálogo",
+        "Início · Catálogo · Sobre a loja · Contato",
+        "pagina"
+      ],
+      [
+        "Prévia no celular",
+        "Agora veja o que Ana encontra na tela pequena. Posicione o contato logo abaixo do produto.",
+        "A cliente pode pedir um orçamento enquanto olha a mesa escolhida.",
+        "Destacar contato",
+        "Mesa Ipê · Solicitar orçamento pelo WhatsApp",
+        "pagina"
+      ],
+      [
+        "Aprovação",
+        "Uma dimensão ficou desatualizada. Registre a correção no próprio projeto.",
+        "A equipe sabe exatamente o que deve ajustar antes da entrega.",
+        "Solicitar ajuste",
+        "Ajuste solicitado · Largura de 1,80 m",
+        "fluxo"
+      ],
+      [
+        "Lançamento",
+        "A versão revisada está pronta. Confira o que falta para a entrega.",
+        "Você acompanha o projeto sem precisar cobrar cada etapa por mensagem.",
+        "Conferir checklist",
+        "Conteúdo e formulário revisados · Aguardando autorização",
+        "agenda"
+      ]
+    ]
+  ],
+  "onepage": [
+    "One Page",
+    "Apresente sua empresa em uma única página, com acesso direto às seções.",
+    [
+      [
+        "Seções",
+        "Quem acabou de chegar quer entender o que a loja oferece. Coloque os produtos logo depois da apresentação.",
+        "O visitante encontra a oferta já na primeira rolagem.",
+        "Reordenar seções",
+        "Apresentação → Produtos → Clientes → Contato",
+        "pagina"
+      ],
+      [
+        "Navegação",
+        "Ana já conhece a loja. Dê a ela um atalho para chegar direto ao contato.",
+        "O cliente recorrente pula o que já conhece.",
+        "Testar atalho",
+        "Seção Contato · Horário e canais de atendimento",
+        "pagina"
+      ],
+      [
+        "Prova social",
+        "Uma cliente tem dúvida sobre a montagem. Mostre o relato de quem já comprou.",
+        "O visitante consegue avaliar a experiência antes de chamar a equipe.",
+        "Ver depoimento",
+        "“A equipe montou a mesa no dia combinado.” · Nina, cliente fictícia",
+        "chat"
+      ]
+    ]
+  ],
+  "landing": [
+    "Landing Page",
+    "Leve a campanha a uma página com um objetivo claro.",
+    [
+      [
+        "Oferta",
+        "Ana clicou em um anúncio de mesas. Será que a página confirma a mesma oferta?",
+        "Uma mensagem coerente ajuda o visitante a avançar com confiança.",
+        "Ajustar título",
+        "Encontre a mesa ideal para sua sala de jantar.",
+        "pagina"
+      ],
+      [
+        "Formulário",
+        "Para receber um orçamento, o cliente precisa mesmo responder dez perguntas? Experimente um formulário mais curto.",
+        "Menos campos tornam o pedido mais simples no celular.",
+        "Encurtar formulário",
+        "Nome · WhatsApp · Modelo desejado",
+        "pagina"
+      ],
+      [
+        "Conversão",
+        "Veja como o pedido sai da página e chega a quem vai atendê-lo.",
+        "A equipe recebe a oferta escolhida junto com a origem do contato.",
+        "Testar envio fictício",
+        "Ana Ribeiro · Coleção Ipê · Campanha de dezembro",
+        "origem"
+      ]
+    ]
+  ],
+  "seo": [
+    "SEO",
+    "Descubra como os clientes procuram sua empresa nas buscas.",
+    [
+      [
+        "Oportunidades",
+        "Ana buscou mesa de jantar em Fortaleza. Será que a página da loja responde a essa busca?",
+        "Você enxerga quais temas merecem uma página mais completa.",
+        "Analisar pesquisa",
+        "Oportunidade · Mesas de jantar em Fortaleza",
+        "origem"
+      ],
+      [
+        "Título da página",
+        "Um resultado chamado apenas Produtos diz pouco. Veja como ele pode ficar mais claro.",
+        "Quem pesquisa identifica o produto e a cidade antes de clicar.",
+        "Testar novo título",
+        "Mesas de jantar em Fortaleza | Casa Ipê",
+        "pagina"
+      ],
+      [
+        "Presença local",
+        "Imagine que Ana quer visitar a loja hoje. Confira os dados de atendimento que ela precisa encontrar.",
+        "O cliente consegue planejar a visita sem depender de uma ligação.",
+        "Conferir horários",
+        "Segunda a sábado · Das 9h às 18h",
+        "agenda"
+      ],
+      [
+        "Acompanhamento",
+        "A página ficou mais clara. Agora compare os cliques de dois períodos de exemplo.",
+        "O histórico ajuda a escolher a próxima melhoria.",
+        "Comparar períodos",
+        "Cliques orgânicos · De 120 para 156",
+        "grafico"
+      ]
+    ]
+  ],
+  "universidade": [
+    "Escola de Negócios",
+    "Transforme cada aula em uma ação prática para sua empresa.",
+    [
+      [
+        "Minha trilha",
+        "Por que a empresa aparece, mas o cliente não dá o próximo passo? Conheça a primeira aula de Marketing Digital na Prática.",
+        "A equipe estuda um problema que encontra no dia a dia.",
+        "Abrir primeira aula",
+        "Aula 1 · Sua empresa aparece. Mas o cliente dá o próximo passo?",
+        "aula"
+      ],
+      [
+        "Aplicação prática",
+        "Ana encontrou a loja. Bruno quer saber por que ela não pediu um orçamento. Onde você começaria?",
+        "O aluno aplica a ideia da aula a uma decisão do negócio.",
+        "Revisar chamada do site",
+        "Plano de ação · Deixar o pedido de orçamento visível no celular",
+        "pagina"
+      ],
+      [
+        "Progresso",
+        "Vamos marcar essa atividade de exemplo e separar a próxima aula.",
+        "Cada pessoa consegue retomar o aprendizado de onde parou.",
+        "Concluir atividade",
+        "Atividade concluída na demonstração · Próxima aula disponível",
+        "aula"
+      ]
+    ]
+  ],
+  "growth": [
+    "Growth + Clientes",
+    "Conecte atração, atendimento e vendas em uma mesma jornada.",
+    [
+      [
+        "Atrair",
+        "A loja anuncia e recebe visitas. Mas quantas pessoas dão o próximo passo? Veja a jornada completa.",
+        "Você identifica em qual etapa os clientes deixam de avançar.",
+        "Abrir jornada",
+        "240 visitas → 36 conversas → 9 vendas",
+        "grafico"
+      ],
+      [
+        "Atender",
+        "Dos trinta e seis contatos, oito ainda aguardam retorno. Vamos organizar a fila da equipe.",
+        "Atendimento e vendas trabalham com a mesma prioridade.",
+        "Organizar retornos",
+        "8 retornos atribuídos · Próxima revisão às 16h",
+        "agenda"
+      ],
+      [
+        "Vender",
+        "Ana voltou depois do lembrete e fechou a compra. Descubra de onde veio a oportunidade.",
+        "Você consegue acompanhar o caminho entre investimento e venda.",
+        "Ver jornada da venda",
+        "Busca → Anúncio → WhatsApp → CRM → Venda",
+        "origem"
+      ]
+    ]
+  ]
+}

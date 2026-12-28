@@ -1,0 +1,134 @@
+.portal90 .body90 .fcIntro{display:flex;align-items:center;gap:16px;margin:30px 0 18px;min-width:0}
+.portal90 .fcIntro img{width:60px;height:60px;object-fit:contain;border-radius:50%;background:#ffebcf}
+.portal90 .body90 .fcIntro p{font-size:14px;margin-top:5px;color:#575654;max-width:640px}
+.portal90 .body90 .fcIntro .go90{margin-left:auto;flex:none;color:#2d2113;background:#ffeed5;justify-content:center}
+.portal90 .fcTile{display:flex;position:relative;flex-direction:column;align-items:stretch;overflow:hidden}
+.portal90 .body90 .fcTile .fcMain{display:flex;align-items:stretch;flex-direction:column;text-align:left;gap:9px;padding:19px;flex:1;color:#201f1d;min-width:0;line-height:1.35;width:100%;font-weight:500;border-radius:15px;background:white}
+.portal90 .fcTile .fcMain:focus-visible{outline-offset:-4px}
+.portal90 .fcTile .fcMain>strong{font-size:18px;letter-spacing:-.5px}
+.portal90 .fcTag{border-radius:9px;color:#935009;font-size:11px;padding:4px 7px;background:#fff4e4;font-weight:650}
+.portal90 .fcTag.fcHas{color:#345841;background:#edf7f0}
+.fcDesc{font-size:13px;color:#605e5b;line-height:1.45;font-weight:450;padding-bottom:5px}
+.fcAction{display:flex;align-items:center;gap:6px;font-weight:710;font-size:13px;color:#a04703;margin-top:auto}
+.portal90 .body90 .fcSecondary{font-size:12px;padding:10px 19px 13px;line-height:1.4;color:#55514b;font-weight:550;border-radius:0;border-top:1px solid #eee}
+.portal90 .body90 .fcSecondary:hover{background:#fff8ee}
+.fcAll{margin-top:15px}
+@media(min-width:741px){.portal90 .body90 .list90 .fcTile .fcMain{flex-direction:row;align-items:center;gap:18px}.portal90 .list90 .fcMain>.flex90{gap:12px}.list90 .fcAction{margin:0 0 0 auto;min-width:130px}.list90 .fcDesc{padding:0}.portal90 .body90 .list90 .fcSecondary{text-align:right}}
+@media(max-width:740px){.portal90 .body90 .fcIntro{display:grid;grid-template-columns:44px 1fr;gap:12px}.portal90 .fcIntro img{width:44px;height:44px;align-self:start}.portal90 .body90 .fcIntro .go90{grid-column:2;margin:0;justify-self:start}.portal90 .body90 .fcTile .fcMain{padding:14px}.portal90 .body90 .fcTile .flex90{flex-wrap:wrap;gap:4px}.portal90 .fcTag{font-size:10px;padding:4px}.portal90 .fcTile .fcMain>strong{font-size:16px}.fcDesc,.fcAction{font-size:12.5px}.portal90 .body90 .fcSecondary{padding:10px 14px}.portal90 .body90 .fcIntro p{font-size:13px}}
+@media(max-width:425px){.portal90 .fcTile .pic90{height:32px;width:32px}.portal90 .body90 .fcTile .fcMain{padding:12px}.portal90 .body90 .fcTile .flex90{align-content:start;min-height:38px}}
+@media(max-width:368px){.portal90 .body90 #items90 .grid90{grid-template-columns:1fr}}
+html:has(#fcTour[open]){overflow:hidden}
+#fcTour{--orange:#f9941d;--hair:#e9e7e2;--sub:#65635f;--ink:#201f1c;width:min(1000px,95vw);max-width:none;max-height:94vh;max-height:94dvh;padding:0;border:0;border-radius:24px;color:var(--ink);background:white;box-shadow:0 24px 100px #19130936;font:15px/1.5 Inter,'Segoe UI',system-ui,sans-serif;text-align:left;overflow:hidden;margin:auto;letter-spacing:0}
+#fcTour[open]{display:flex;flex-direction:column}
+#fcTour::backdrop{background:#231c1773;backdrop-filter:blur(4px)}
+#fcTour *{box-sizing:border-box;min-width:0}
+#fcTour :is(h2,h3,p,small,progress){padding:0;margin:0;color:inherit;line-height:inherit;max-width:none;text-align:inherit}
+#fcTour [hidden]{display:none!important}
+#fcTour :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:40px;border:0;padding:10px 14px;border-radius:10px;font-family:inherit;font-weight:650;font-size:14px;line-height:1.3;text-align:center;letter-spacing:0;background:transparent;color:var(--ink);cursor:pointer;box-shadow:none;text-decoration:none;white-space:normal}
+#fcTour svg{flex:none}
+#fcTour :is(button,a):hover{background:#f1efea}
+#fcTour :focus-visible{outline:3px solid #a95909;outline-offset:1px}
+#fcTour :is(.fcHeader,.fcHeader>div,.fcLine,.fcFoot,.fcNarrator,.fcNarrator>div,.fcAudio label,.fcResult){display:flex;align-items:center;gap:12px}
+#fcTour :is(.fcHeader,.fcLine,.fcNarrator){justify-content:space-between}
+#fcTour .fcHeader,#fcTour .fcFoot{flex:none;padding:17px 26px}
+#fcTour .fcHeader{border-bottom:1px solid var(--hair)}
+#fcTour .fcHeader>div:last-child{flex:none}
+#fcTour #fcName{font-size:18px;letter-spacing:-.4px;display:block;line-height:1.25}
+#fcTour small{display:block;font-size:12.5px;color:var(--sub);font-weight:520}
+#fcTour .fcBuy{background:var(--orange);padding:13px 19px}
+#fcTour .fcBuy:hover{background:#ffad44}
+#fcTour .fcDark{background:#24221f;color:white;padding:13px 19px}
+#fcTour .fcDark:hover{background:#48453f}
+#fcTour .fcX{padding:8px}
+#fcTour .fcScroll{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;flex:1 1 auto;min-height:0}
+#fcTour .fcWelcome{text-align:center;max-width:660px;margin:auto;padding:30px 36px}
+#fcTour .fcWelcome>img{display:block;object-fit:contain;background:#fff0dd;border-radius:50%;width:115px;height:115px;margin:0 auto 16px}
+#fcTour .fcWelcome>span:first-of-type,#fcTour .fcOffer>span{font-size:12px;font-weight:750;letter-spacing:1.5px;text-transform:uppercase;color:#954400}
+#fcTour h2{font-size:clamp(25px,3vw,36px);letter-spacing:-1.35px;line-height:1.17;margin:8px 0 14px}
+#fcTour .fcWelcome .fcNarrator>div:first-child{display:none}
+#fcTour .fcWelcome .fcNarrator{justify-content:center}
+#fcTour .fcWelcome .fcScript{font-size:17px;line-height:1.6;max-width:530px;margin:16px auto 0}
+#fcTour .fcFoot{justify-content:flex-end;gap:14px;border-top:1px solid var(--hair);background:white}
+#fcTour .fcFoot>span{margin-right:auto;font-size:13px;color:var(--sub)}
+#fcTour .fcWorkspace{display:grid;grid-template-columns:216px 1fr;background:#f8f7f4}
+#fcTour .fcSteps{padding:18px 12px;display:flex;flex-direction:column;gap:5px;background:white;border-right:1px solid var(--hair)}
+#fcTour .fcSteps button{justify-content:flex-start;text-align:left;padding:10px;font-size:13px;gap:9px;min-height:42px;color:var(--sub)}
+#fcTour .fcSteps button span{display:grid;place-items:center;border:1px solid #dfded9;border-radius:50%;min-width:23px;height:23px;font-size:12px}
+#fcTour .fcSteps [aria-current]{color:#773703;background:#fff0da}
+#fcTour .fcSteps [aria-current] span{color:#21170c;background:var(--orange);border:0}
+#fcTour .fcScreen{align-self:center;padding:24px 28px 18px}
+#fcTour .fcLine h3{font-size:22px;font-weight:750;letter-spacing:-.65px}
+#fcTour .fcBoard{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+#fcTour .fcBoard>div>div{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin:7px 0;background:white;display:flex;flex-direction:column;gap:3px;font-size:14px;box-shadow:0 2px 3px #231c1706}
+#fcTour .fcBoard .fcLead{border-color:#f4a950;background:#fffbf5;box-shadow:0 0 0 2px #ffdcb266}
+#fcTour .fcBoard span{font-size:12px;color:var(--sub)}
+#fcTour .fcBoard em{font-size:11px;font-weight:650;color:#25643f;font-style:normal}
+#fcTour .fcBoard small{font-weight:650}
+#fcTour .fcTry{border:1px solid #f4a950;background:#fff3e2;color:#773703}
+#fcTour .fcResult{min-height:50px;margin-top:14px;justify-content:flex-start;gap:8px;font-size:14px;color:#205935}
+#fcTour .fcResult b{overflow-wrap:anywhere}
+#fcTour .fcResult b+button{margin-left:auto;font-size:12px}
+#fcTour :is(.fcFlow,.fcChat,.fcChart,.fcPage){background:white;border:1px solid var(--hair);border-radius:16px;margin-top:16px;padding:20px;min-height:165px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+#fcTour .fcFlow>div,#fcTour .fcChart>div{display:flex;align-items:center;gap:12px;font-size:14px}
+#fcTour .fcFlow svg{color:#a24906}
+#fcTour .fcChart b{width:25%;font-size:13px}
+#fcTour progress{accent-color:var(--orange);height:18px;width:65%}
+#fcTour .fcChat p{align-self:start;padding:10px 15px;border-radius:2px 16px 16px 16px;background:#eaf4ed}
+#fcTour .fcChat span{font-size:12px;color:var(--sub)}
+#fcTour .fcPage{background:linear-gradient(115deg,#fffdf9 30%,#ffecd2);gap:6px}
+#fcTour .fcPage strong{font-size:23px;line-height:1.24;letter-spacing:-.7px}
+#fcTour .fcGuide{padding:16px 28px 20px;border-top:1px solid var(--hair);background:#fffaf2}
+#fcTour .fcNarrator img{width:43px;height:43px;object-fit:contain;border-radius:50%;background:#ffe8c5}
+#fcTour .fcNarrator .fcAudio{gap:6px;flex-wrap:wrap}
+#fcTour .fcAudio :is(button,label){font-size:12px;font-weight:600;color:#48423b;padding:6px 10px;background:white;min-height:34px;border:1px solid #e3e0da;border-radius:9px;gap:6px;margin:0}
+#fcTour .fcAudio [aria-pressed="true"]{background:#ffe7c4;color:#8d4100;border-color:#f7c283}
+#fcTour .fcAudio input{width:65px;padding:0;margin:0;height:18px;accent-color:var(--orange)}
+#fcTour .fcScript{display:block;margin-top:7px;font-size:15px;line-height:1.55;color:#44413d}
+#fcTour .fcScript strong{display:block;margin-top:4px;color:#6f3404}
+#fcTour .fcHint{font-size:12px;color:#7c460c;letter-spacing:0}
+#fcTour .fcOffer{padding:30px;max-width:700px;margin:auto}
+#fcTour .fcOffer .fcLine{border-bottom:1px solid var(--hair);padding:14px 0}
+#fcTour .fcOffer p{margin:12px 0 18px;color:var(--sub)}
+@media(max-width:735px){
+ #fcTour{width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+ #fcTour .fcScroll{scrollbar-gutter:auto}
+ #fcTour .fcHeader,#fcTour .fcFoot{padding:12px;gap:6px}
+ #fcTour .fcHeader .pic90{display:none}
+ #fcTour .fcHeader>div{gap:3px}
+ #fcTour #fcName{font-size:15px}
+ #fcTour .fcHeader small{font-size:10px}
+ #fcTour .fcHeader>div:last-child{max-width:53%}
+ #fcTour .fcHeader .fcX{padding:5px}
+ #fcTour :is(.fcBuy,.fcDark,.fcFoot button){font-size:13px;padding:11px 12px}
+ #fcTour .fcHeader .fcBuy{padding:11px 9px;font-size:12.5px}
+ #fcTour .fcWorkspace{display:block}
+ #fcTour .fcSteps{display:flex;flex-direction:row;overflow:auto;gap:6px;padding:9px;border:0;border-bottom:1px solid var(--hair)}
+ #fcTour .fcSteps button{flex:none;min-height:36px;padding:6px}
+ #fcTour .fcScreen,#fcTour .fcGuide,#fcTour .fcOffer{padding:14px}
+ #fcTour .fcLine h3{font-size:19px}
+ #fcTour .fcBoard{gap:5px;margin:9px 0 0}
+ #fcTour .fcBoard>div>div{padding:8px;font-size:12px;overflow-wrap:anywhere}
+ #fcTour .fcBoard span,#fcTour .fcBoard small{font-size:11px}
+ #fcTour .fcResult{margin-top:6px;font-size:13px}
+ #fcTour .fcNarrator{flex-wrap:wrap;gap:6px}
+ #fcTour .fcNarrator img{width:34px;height:34px}
+ #fcTour .fcNarrator .fcAudio{gap:5px}
+ #fcTour .fcAudio :is(button,label){font-size:11px;padding:6px 8px}
+ #fcTour .fcAudio input{width:51px}
+ #fcTour .fcScript{font-size:14px}
+ #fcTour .fcWelcome{padding:28px 18px}
+ #fcTour .fcFoot>span{white-space:nowrap;font-size:11px}
+ #fcTour .fcFoot button{gap:2px;padding:10px}
+ #fcTour .fcFoot svg{display:none}
+ #fcTour .fcOffer .fcLine{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.portal90 .tile90.fcTile:hover{transform:none}}
+
+.portal90 .fcTag.fcSusp{color:#953920;background:#fff0ea}
+.portal90 .fcTag.fcImpl{color:#6e4f0e;background:#fff6d4}
+#fcTour .fcSteps{position:relative}
+#fcTour .fcHeader .pic90,#fcTour .fcGuide img{flex:none}
+#fcTour .fcResult{overflow-wrap:anywhere}
+#fcTour .fcResult button{flex-shrink:0}
+#fcTour .fcChart progress{width:58%}
+@media(max-width:735px){#fcTour .fcChart progress{width:51%}#fcTour .fcChart b{overflow-wrap:anywhere}}
