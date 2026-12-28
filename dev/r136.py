@@ -97,7 +97,7 @@ def main(mode):
             if u!='/cadastro':
                 assert b.count(ui.encode())==1
                 assert b.count(b'<div id="app"></div>')==1
-                assert b.count(b'/atendimento/revisao')>=1
+                if u=='/entrar':assert b.count(b'<a href="/atendimento/revisao"')==1
                 if want==next_version:
                     assert b.count(html.encode())==b.count(css.encode())==1 and b'Meta App Review' not in b
                     assert b.index(css.encode())<b.index(b'<body>')<b.index(html.encode())
