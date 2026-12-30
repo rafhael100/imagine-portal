@@ -13,9 +13,15 @@ def conferir109(c):
     test(all(c.get(x) for x in ('name','offer','goal','brief')),'briefing','Briefing','Defina oferta, público e ação esperada.')
     test(c.get('brand') and c.get('tone'),'marca','Identidade','Informe marca e tom de voz.')
     test(c.get('domain'),'briefing','Endereço pretendido','Confirme o domínio. A análise não consulta DNS.')
+    test(SitesPrivacy.valid(c),'briefing','Dados de privacidade',SitesPrivacy.missing)
     test(pages,'paginas','Página inicial','Monte a página inicial.')
     for i,p in enumerate(pages):
         name=(p.get('title') or 'Página')+' · '
+        if SitesPrivacy.valid(c) and all(k in p for k in ('title','headline','copy','benefits','cta','url')):
+            html=SitesClienteDev.sample_for(c,p,True)
+            ok=html.count('<footer')==1 and html.endswith(SitesPrivacy.footer(c))
+        else:ok=False
+        test(ok,'briefing',name+'Política e preferências','Revise a privacidade e confira a prévia.',i)
         test(p.get('headline') and p.get('copy') and p.get('benefits'),'paginas',name+'Conteúdo','Preencha chamada, texto e benefícios.',i)
         test(p.get('cta') and (p.get('url') or '').startswith('https://'),'paginas',name+'Ação','Confira o botão e o destino HTTPS.',i)
         test(p.get('meta') and p.get('description') and p.get('term'),'busca',name+'Busca','Defina título, descrição e tema.',i)
@@ -47,7 +53,7 @@ class EquipeSites109(SitesClienteDev):
         sv,s=privado109(self.db109,self.internal,k)
         tickets=d.get('tickets',[])
         return dict(id=k,name=c.get('name') or 'Sem nome',v=v,sv=sv,rev=d.get('rev',0),kind=c.get('kind','Onepage'),
-            state=d.get('state','Rascunho'),arch=bool(d.get('arch')),ready=bool(d.get('checked') and d.get('checked')==d.get('rev')),
+            state=d.get('state','Rascunho'),arch=bool(d.get('arch')),ready=bool(d.get('state')=='Aprovado' and d.get('checked') and d.get('checked')==d.get('rev') and SitesPrivacy.current(self.scope,k,d)),
             date=at,owner=s.get('owner',''),due=s.get('due',''),priority=s.get('priority','Normal'),
             opened=sum(not t.get('closed') for t in tickets),pages=len(c['pages']),
             auto=(s['jobs'] or [{}])[0].get('status',''))
@@ -60,7 +66,7 @@ class EquipeSites109(SitesClienteDev):
           'select v,at,action from changes where org=? and who=? and app=? and id=? order by v desc limit 120',self.key)]
         prior=self.past(self.db109,str(b['snapshot'])) if b.get('snapshot') else None
         return dict(row=self.row109(self.pid,self.projects[self.pid]),rights=self.rights,config=self.c,
-           stages=trail,checks=conferir109(self.c),history=history,prior=prior,staff=self.staff,tickets=self.tickets,
+           stages=trail,privacy_ok=SitesPrivacy.valid(self.c),checks=conferir109(self.c),history=history,prior=prior,staff=self.staff,tickets=self.tickets,
            reason=self.data.get('reason',''),**painelIA109(self.db109))
 
     def save109(self,event):

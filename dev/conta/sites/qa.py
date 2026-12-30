@@ -14,6 +14,7 @@ def exercise109(g):
             if not ok:raise PermissionError(msg)
         def mock(rid,role,q):
             assert len(role.encode())<=360 and 'SEGREDO' not in q
+            assert 'priv_' not in q and 'dados@' not in q
             if len(calls)==12:assert 'Orientações já verificadas' in q
             calls.append(rid)
             s=json.loads(q.split('\n')[0])['domain'].split('.')[0]
@@ -82,6 +83,34 @@ def exercise109(g):
         assert view(i)['row']['auto']=='waiting'
         update(i,'briefing',**dict(custom,domain='ficticio.example.test'))
         assert not tick() and view(i)['row']['pages']==1
+        # Briefings próprios ficam no processamento local. Acionar sem intervenção da equipe.
+        seen=len(calls)
+        for kind,count in [('Onepage',1),('Landing page',1),('Site completo',3)]:
+            private=dict(custom,kind=kind,domain='exemplo.example.test',priv_email='',priv_mode='leitura')
+            pid=act('novo',fields=private)['id']
+            assert view(pid)['row']['auto']=='waiting' and not view(pid)['row']['pages']
+            update(pid,'briefing',**dict(private,priv_email='dados@exemplo.example.test'))
+            current=view(pid)
+            assert current['row']['auto']=='local' and current['row']['state']=='Em revisão'
+            assert current['row']['pages']==count and all(x['ok'] for x in current['checks'])
+            assert not current['row']['ready'] and not tick() and len(calls)==seen
+            with closing(g['openPanel24']()) as db:
+                obj=g['EquipeSites109'](db,'cliente',dict(id=pid),{})
+                assert g['SitesPrivacy'].current(obj.scope,pid,obj.data)
+                obj.b=dict(id=pid,op='ok',v=str(obj.version),confirm='sim')
+                obj.change(db)
+                obj.load(db)
+                obj.b=dict(id=pid,op='check',v=str(obj.version),domain_ok='sim',content_ok='sim',privacy_ok='sim')
+                proof=obj.data.pop('privacy_review')
+                refuse(lambda:obj.change(db))
+                obj.data['privacy_review']=proof
+                obj.change(db)
+                assert view(pid)['row']['ready']
+                obj.load(db)
+                obj.b=dict(private,id=pid,op='briefing',v=str(obj.version),priv_email='novo@exemplo.example.test')
+                obj.change(db)
+                assert not view(pid)['row']['ready']
+        print('QA privacidade | espera, retomada, três formatos, revisão por versão e nenhum envio externo OK')
         with closing(g['openPanel24']()) as db:
             obj=g['EquipeSites109'](db,'cliente',dict(id=i),{})
             obj.b=dict(id=i,op='ticket',v=str(obj.version),topic='Marca',detail='Trocar logo')

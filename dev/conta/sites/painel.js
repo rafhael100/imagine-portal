@@ -92,7 +92,16 @@ const S109=(()=>{
    return card('Pedidos anteriores e equipe',hint('Acesse os pedidos da operação anterior, os arquivos recebidos e as demandas da equipe.')+flex(...sections49.sites.map((t,i)=>i===4?'':goto(t,url79(t))),goto('Guia da jornada',url('guia'))))
  }
  function brief(c){
-  return pair(inp('name','Nome do projeto',c.name),select('kind','Formato',formats,c.kind))+inp('goal','Objetivo do site',c.goal,250)+inp('brief','Quem é o público e o que procura?',c.brief,900,'area')+inp('offer','Oferta principal',c.offer,600,'area')+pair(inp('region','Região',c.region,130,'text',true),inp('domain','Domínio pretendido',c.domain,253,'text',true))
+  const v=c.privacy||{};
+  return pair(inp('name','Nome do projeto',c.name),select('kind','Formato',formats,c.kind))+inp('goal','Objetivo do site',c.goal,250)+inp('brief','Quem é o público e o que procura?',c.brief,900,'area')+inp('offer','Oferta principal',c.offer,600,'area')+pair(inp('region','Região',c.region,130,'text',true),inp('domain','Domínio pretendido',c.domain,253,'text',true))+
+    '<h3>Privacidade do site</h3>'+hint('Use dados públicos da empresa. Complete antes da revisão.')+
+    inp('priv_owner','Responsável pelo tratamento',v.priv_owner,150,'text',true)+
+    inp('priv_email','Canal público de privacidade',v.priv_email,254,'email',true)+
+    inp('priv_use','Dados e finalidades',v.priv_use,650,'area',true)+
+    inp('priv_keep','Prazos de conservação',v.priv_keep,300,'area',true)+
+    inp('priv_share','Compartilhamento',v.priv_share,400,'area',true)+
+    select('priv_mode','Recursos previstos',{essenciais:'Somente o necessário',leitura:'Preferências de leitura',outros:'Outras integrações a conferir'},v.priv_mode)
+
  }
  function workspace(d,step,index){
    const {row:r,config:c,rights,staff}=d,ps=c.pages;
@@ -130,11 +139,15 @@ const S109=(()=>{
    }
    if(step==='busca')content=card('SEO e conversão',!ps.length?pageMissing:pages()+(edit?save('busca',hidden('pos',index)+inp('term','Tema de busca',p.term,90)+inp('meta','Título na busca',p.meta,90)+inp('description','Descrição na busca',p.description,230,'area')+(r.kind==='Landing page'?inp('form','Campos previstos para o formulário',p.form,260,'area',true):''),'Salvar e visualizar','previa'):
      info('Tema',p.term)+info('Título',p.meta)+info('Descrição',p.description)+info('Formulário',p.form))+(p.meta?`<div class="s-search"><small>${E(c.domain||'Domínio a definir')}/${E(p.slug)}</small><h3>${E(p.meta)}</h3>${hint(p.description)}</div>`:''));
-   const review=edit&&r.state==='Rascunho'&&d.stages.slice(0,4).every(t=>t.done)?form('review',check('preview','Conferi todas as páginas da versão '+r.rev+'. Disponibilizar a prévia no painel do cliente.'),'Enviar para revisão','s-main','revisao'):'';
+   const review=edit&&d.privacy_ok&&r.state==='Rascunho'&&d.stages.slice(0,4).every(t=>t.done)?form('review',check('preview','Conferi todas as páginas da versão '+r.rev+'. Disponibilizar a prévia no painel do cliente.'),'Enviar para revisão','s-main','revisao'):'';
    if(step==='previa'){
      const color=/^#[a-fA-F0-9]{6}$/.test(c.color)?c.color:'#F9941D';
+     const v=c.privacy||{};
+     const footer='<footer style="overflow-wrap:anywhere"><details><summary>Política de Privacidade</summary>'+
+        (d.privacy_ok?info('Responsável',v.priv_owner)+info('Canal de privacidade',v.priv_email)+info('Dados e finalidades',v.priv_use)+info('Conservação',v.priv_keep)+info('Compartilhamento',v.priv_share):hint('Privacidade pendente no briefing.'))+
+        '</details><details><summary>Preferências de cookies</summary>'+hint(v.priv_mode==='leitura'?'Demonstração de leitura disponível no painel do cliente. Esta prévia não grava preferências.':'Prévia sem recursos opcionais ativos.')+'</details></footer>';
      content=card('Prévia editorial',!ps.length?pageMissing:pages()+flex(action('Computador','wide'),action('Celular','narrow'))+
-      `<div class="s-preview" style="border-top-color:${color}"><small>${E(c.brand||r.name)}</small><h2>${E(p.headline)}</h2><p>${E(p.copy)}</p><ul>${String(p.benefits||'').split('\n').map(v=>'<li>'+E(v)+'</li>').join('')}</ul><p>${E(p.extra)}</p><b>${E(p.cta)}</b>${p.form?hint('Formulário previsto · '+p.form):''}</div>`+hint('Prévia sem envio. Destino do botão · '+p.url)+review)
+      `<div class="s-preview" style="border-top-color:${color}"><small>${E(c.brand||r.name)}</small><h2>${E(p.headline)}</h2><p>${E(p.copy)}</p><ul>${String(p.benefits||'').split('\n').map(v=>'<li>'+E(v)+'</li>').join('')}</ul><p>${E(p.extra)}</p><b>${E(p.cta)}</b>${p.form?hint('Formulário previsto · '+p.form):''}${footer}</div>`+hint('Prévia sem envio. Destino do botão · '+p.url)+review)
    }
    if(step==='revisao'){
      content=card('Revisão da versão '+r.rev,badge(r)+(d.reason?info('Último ajuste solicitado',d.reason):'')+
@@ -210,7 +223,7 @@ const S109=(()=>{
  }
  function novo(d){
     const test=d.rights.ia?card('Produção com IA · teste fictício',hint('A criação inicia a redação e a auditoria automáticas quando o treinamento liberar a equipe. Até quatro chamadas com reserva de US$ 0,01 cada. O projeto ficará visível na conta Dev vinculada.')+form('novo',pair(select('scenario','Caso de teste',Object.fromEntries(Object.entries(d.scenarios).map(([k,v])=>[k,v[0]]))),select('kind','Formato',formats)),'Criar e iniciar agentes','s-main','ia')):'';
-    mount('novo',head('PROJETOS','Novo projeto','Escolha um exemplo fechado ou descreva um projeto para uso local.',goto('Voltar',url('projetos')))+(d.rights.criar?test+card('Briefing próprio · sem envio externo',hint('Com um domínio, a automação monta um primeiro rascunho com os dados informados.')+form('novo',brief({}),'Criar rascunho','s-main','marca')):hint('Acesso de consulta.')))
+    mount('novo',head('PROJETOS','Novo projeto','Escolha um exemplo fechado ou descreva um projeto para uso local.',goto('Voltar',url('projetos')))+(d.rights.criar?test+card('Briefing próprio · sem envio externo',hint('Com domínio e dados de privacidade completos, a automação monta uma prévia local para avaliação do cliente.')+form('novo',brief({}),'Criar rascunho','s-main','marca')):hint('Acesso de consulta.')))
  }
  function portal(z,id){
    let h=head('PORTAL',id?z.title:'Implantações por contrato',id?z.company+' · '+z.num:'Acompanhe o serviço contratado desde o briefing até a entrega.',id?goto('← Implantações',url('contratos')):'');
