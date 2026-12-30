@@ -2,6 +2,14 @@
 
 Extensão do painel interno da Conta Dev R108. A entrada continua em /imagine-admin/ no domínio de Sites, com a mesma autenticação, segundo fator, autorizações e registros. O painel do cliente conserva seu acesso. O escopo é a conta pareada do laboratório Dev. Nenhum dado de outro cliente é selecionado por parâmetro.
 
+## Candidato de privacidade e montagem local
+
+Este rascunho requer o painel do Comercial com a classe SitesPrivacy carregada antes da integração. A montagem recusa a base anterior sem esse recurso. O instalador histórico da R108 não instala a combinação nova. Reconciliar as duas bases e conferir o artefato final antes de uma eventual homologação.
+
+Quando o painel salva um novo briefing próprio com domínio e perfil de privacidade completo, o Faísca monta uma prévia determinística de uma ou três páginas, conforme o formato. Se faltam dados, o trabalho aguarda o complemento do briefing. Não sobrescreve páginas existentes. A validação ocorre localmente antes de passar para revisão do cliente. O canal de privacidade e os campos do inventário ficam fora das entradas de IA.
+
+A execução começa no painel de projetos. A geração a partir do pagamento, o vínculo contínuo com o plano, a publicação e a verificação de páginas públicas continuam fora deste protótipo. As prévias, inclusive a de formulário, são ilustrativas. Uma aprovação no painel não é uma autorização de publicação nem certifica conformidade jurídica.
+
 ## Abrangência
 
 - Fila de projetos, busca, prazos, prioridade, manutenção, revisão, planejamento, notas privadas e histórico com comparação e restauração.

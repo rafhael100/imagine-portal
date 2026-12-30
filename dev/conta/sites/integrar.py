@@ -9,6 +9,8 @@ def integrate109(raw,parts):
         s=s.replace(a,b,1)
     if 'class EquipeSites109' in s:raise RuntimeError('Atualização já incorporada')
     nodes=ast.parse(s).body
+    if not any(isinstance(x,ast.ClassDef) and x.name=='SitesPrivacy' for x in nodes):
+        raise RuntimeError('Requer painel de Sites com privacidade versionada. Atualize a base de integração.')
     cl,=[x for x in nodes if getattr(x,'name',None)=='SitesTrilhaDev']
     body=ast.get_source_segment(s,cl)
     anchor='        save24(db,self.scope,self.pid,self.version,event,d)'

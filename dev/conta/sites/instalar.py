@@ -4,7 +4,15 @@ from pathlib import Path
 OPS=Path('/var/lib/imagine-ops')
 HERE=Path(__file__).resolve().parent
 V108='ee3c09468cc5ae6bb2c4bff1a3fc16800cd6be7f48c1c01bbb3ea600180e4005'
-HASHES={'integrar.py': '753d2d798b52a3b4257e13fdee761e9277bcf5621dd3d583a953e9494b5368e7', 'automacao.py': '433be6ab77c009f46361feed22cb2c2d3db95bde2871eb5b82b60d72f77f6b49', 'treino.py': 'a2f43d1aa172b572bc2420676c5945fb82c8237cd76bdd0fac8c40aae7e3b2dc', 'operacao.py': 'eb3124f0fe6089beb079b11d73baceaae14a60f369af75888fd1fac0d37cbcc4', 'painel.js': 'e2d0857f0ef4cb8e2fac1aec90b292c07e28c30f67adc674f5f31a72f4e1c2a0', 'painel.css': '14286f5f8648df51836d48ad3e542e6a8237433321f8f88587a39e7530c06cd7', 'qa.py': 'ce4db45290db38ac63417691349e23d368ccbcd32c05c83ae3ce7302b711c229'}
+HASHES={
+    "automacao.py": "231565e695c5899dc39fe30d9cabcb6f37f01e54602689f6e38d6aa5922c3659",
+    "integrar.py": "dd7cb3613ac230dcce5ef66567fe7b56ef0762d0eada2991c6343bd5e15f9546",
+    "operacao.py": "4786338567e75808ba4364cd65b0e01ee0cf3d0eb4b82058e70e342aaa968c59",
+    "painel.css": "14286f5f8648df51836d48ad3e542e6a8237433321f8f88587a39e7530c06cd7",
+    "painel.js": "82935badc79c414f6af0cb47b7539edea495e5deacc6142fe2d61e6415117c4a",
+    "qa.py": "fdb326c3e44fe2fa646053d44e53a8dbdc45fa6a4bc7735c29342290a3d88600",
+    "treino.py": "a2f43d1aa172b572bc2420676c5945fb82c8237cd76bdd0fac8c40aae7e3b2dc"
+}
 def ensure(ok,msg):
     if not ok:raise RuntimeError(msg)
 

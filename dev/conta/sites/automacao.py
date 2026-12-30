@@ -13,7 +13,7 @@ CENARIOS109={
 STATUS109={'queue':'Na fila','writing':'Redação em execução','validate':'Aguardando conferência por IA',
  'checking':'Conferência em execução','applied':'Prévia montada e conferida','blocked':'Bloqueado pela qualidade',
  'unknown':'Resposta incerta, sem reenvio','stale':'Versão substituída','budget':'Limite diário atingido',
- 'local':'Preenchimento local','waiting':'Aguardando dados do projeto'}
+ 'local':'Prévia local em revisão pelo cliente','waiting':'Aguardando dados do projeto'}
 LIMITS109=dict(headline=110,copy=540,cta=42,benefits=240,term=72,meta=70,description=160)
 def momento109():
     return int(_time109.time())
@@ -40,7 +40,7 @@ def gatilho109(db,obj,op,data):
         return
     if op=='briefing':
         v,staff=privado109(db,(*obj.scope[:2],'sites-equipe109'),obj.pid)
-        if not (staff.get('jobs') and staff['jobs'][0]['status']=='waiting' and data['c'].get('domain') and not data['c']['pages']):return
+        if not (staff.get('jobs') and staff['jobs'][0]['status']=='waiting' and not data['c']['pages']):return
     elif op!='novo':return
     c=data['c']
     scenario=getattr(obj,'scenario109','')
@@ -48,14 +48,15 @@ def gatilho109(db,obj,op,data):
              status='queue' if scenario else 'local',start=momento109(),attempt=0,tokens=0,cost=0)
     if not scenario:
         # Dados do briefing próprio permanecem no Dev. Nunca criar destino fictício.
-        if c.get('domain'):
-            c.setdefault('brand',c['name'])
-            c.setdefault('tone','Objetivo e acolhedor')
-            c.setdefault('color','#F9941D')
-            first=dict(title='Início',slug='',headline=c['offer'][:130],copy=c['offer'],cta=c['goal'][:130],
-                benefits=c['offer'],term=c['offer'][:80],meta=(c['name']+' · '+c['offer'])[:85],
-                description=c['offer'][:155],url='https://'+c['domain']+'/',extra='')
-            c.update(pages=[first],**{k:first[k] for k in ('headline','copy','cta','benefits','url')})
+        if c.get('domain') and SitesPrivacy.valid(c):
+            # Rascunho determinístico. Sem envio de texto livre ao provedor.
+            value=c['offer']
+            content=dict(headline=value[:110],copy=value,benefits=value,term=value[:72],
+                         meta=('Início · '+c['name'])[:70],description=value[:155],cta=c['goal'][:120])
+            ready=montar109(c,content)
+            fingerprint=SitesPrivacy.check(obj.scope,obj.pid,ready,data['rev'])
+            check24(fingerprint,SitesPrivacy.missing)
+            data.update(c=ready,state='Em revisão',privacy_review=fingerprint)
         else:job['status']='waiting'
     data['auto109']=job['status']
     if op=='novo':v,staff=0,dict(notes=[],owner='Faísca',priority='Normal')
@@ -64,12 +65,15 @@ def gatilho109(db,obj,op,data):
 
 def briefing109(scenario,kind):
     name,offer,audience,cta=CENARIOS109[scenario]
-    return dict(name=name,offer=offer,brief=audience,goal=cta,kind=kind,domain=scenario+'.example.test')
+    return dict(name=name,offer=offer,brief=audience,goal=cta,kind=kind,domain=scenario+'.example.test',
+                priv_owner=name,priv_email='dados@'+scenario+'.example.test',priv_mode='essenciais',
+                priv_use='Demonstração sem coleta',priv_keep='Sem armazenamento de respostas',
+                priv_share='Sem compartilhamento de respostas')
 
 def entrada109(job):
     # Nunca usar campos livres, identificadores, dados do Portal ou notas.
     brief=briefing109(job['scenario'],job['kind'])
-    raw=_json109.dumps(brief,ensure_ascii=False)
+    raw=_json109.dumps({k:brief[k] for k in ('name','offer','brief','goal','kind','domain')},ensure_ascii=False)
     if job.get('tips'):raw+='\nOrientações já verificadas: '+' '.join(job['tips'])
     if job['status']=='writing':
         role=('Redator Imagine Sites. Use só os fatos do exemplo. Retorne JSON puro, todos os campos em português, '
@@ -94,14 +98,21 @@ def validar109(answer):
     return result
 
 def montar109(c,content):
-    c=dict(c,brand=c['name'],tone='Claro e acolhedor',color='#F9941D')
+    c=dict(c)
+    if 'privacy' not in c:
+        c['privacy']=SitesPrivacy.read(c,{})
+        for key in list(c):
+            if key.startswith('priv_'):del c[key]
+    c.setdefault('brand',c['name'])
+    c.setdefault('tone','Claro e acolhedor')
+    c.setdefault('color','#F9941D')
     start=dict(content,title='Início',slug='',url='https://'+c['domain']+'/#contato',extra='Contato')
     c['pages']=[start]
     if c['kind']=='Landing page':
         start['form']='Nome e e-mail para retorno. Formulário ilustrativo no Dev.'
     if c['kind']=='Site completo':
         for name,slug,head,body in [('Serviços','servicos',c['offer'],content['benefits']),('Contato','contato',c['goal'],'Entre em contato para conhecer a proposta de '+c['name']+'.')]:
-            c['pages'].append(dict(start,title=name,slug=slug,headline=head,copy=body,meta=name+' · '+c['name'],
+            c['pages'].append(dict(start,title=name,slug=slug,headline=head[:130],copy=body,meta=(name+' · '+c['name'])[:85],
                                    description=body[:150],term=head[:80]))
     c.update({k:start[k] for k in ('headline','copy','benefits','cta','url')})
     if not all(x['ok'] for x in conferir109(c)):raise ValueError()
@@ -110,8 +121,11 @@ def montar109(c,content):
 def vigente109(row,job):
     if not row:return False
     d=row[2]
-    return not d.get('arch') and d.get('rev')==job['rev'] and d.get('state')=='Rascunho' and (
-      all(d['c'].get(k)==v for k,v in briefing109(job['scenario'],job['kind']).items()))
+    if job.get('scenario') not in CENARIOS109:return False
+    expected=briefing109(job['scenario'],job['kind'])
+    return (not d.get('arch') and d.get('rev')==job['rev'] and d.get('state')=='Rascunho'
+            and d['c'].get('privacy')==SitesPrivacy.read(expected,{})
+            and all(d['c'].get(k)==v for k,v in expected.items() if not k.startswith('priv_')))
 
 def reservar109(db,scope):
     db.execute('begin immediate')
@@ -169,6 +183,9 @@ def concluir109(db,scope,pid,job,result):
                 if answer.strip().upper()!='OK':raise ValueError()
                 version,_,record=row
                 ready=montar109(record['c'],j['candidate'])
+                fingerprint=SitesPrivacy.check(key,pid,ready,record['rev']+1)
+                if not fingerprint:raise ValueError()
+                record['privacy_review']=fingerprint
                 record.update(c=ready,rev=record['rev']+1,state='Em revisão',auto109='applied')
                 save24(db,key,pid,version,'Faísca · Prévia conferida pelos agentes',record)
                 j.update(status='applied',version=record['rev'])
