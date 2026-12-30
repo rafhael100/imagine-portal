@@ -30,8 +30,15 @@ def exercise(g):
     req=SimpleNamespace(headers={'User-Agent':'Exemplo','X-Real-IP':'127.0.0.1'},server=SimpleNamespace(grants=None))
     def buy(login):
         pw=secrets.token_hex(15)
-        ticket=g['auth80'](dict(op='signup',login=login,company='Loja Fictícia',demo=True,password=pw),'teste')
-        who=g['buyer80'](ticket)
+        # O Portal com identidade unificada não disponibiliza cadastro legado.
+        # Estes compradores existem apenas na conexão efêmera acima.
+        import hashlib
+        salt=secrets.token_hex(16)
+        who=dict(k=secrets.token_hex(16),name='Loja Fictícia',demo=True,csrf=secrets.token_hex(32))
+        verifier=hashlib.scrypt(pw.encode(),salt=bytes.fromhex(salt),n=16384,r=8,p=1,dklen=32).hex()
+        with anchor:
+            anchor.execute('insert into buyers80(k,login,org,salt,pass,created) values (?,?,?,?,?,?)',
+                           (who['k'],login,who['name'],salt,verifier,g['now80']()))
         def send(op,**kw):return g['client82'](req,who,dict(op=op,**kw))
         cart=dict(site=3,landing=3,onepage=3)
         quote=g['cart80'](cart,10,g['day74']())
@@ -56,6 +63,21 @@ def exercise(g):
         with closing(conn()) as db:
             db.execute('begin')
             return g['sites137'].page(db,who['k'],parse_qs(urlsplit(url).query))
+    def serve(user,url):
+        # Identidade simulada apenas no processo descartável.
+        from email.message import Message
+        headers=Message()
+        headers['Host']=urlsplit(g['ORIGINS56']['portal']).netloc
+        status=[]
+        response={}
+        request=SimpleNamespace(path=url,command='GET',headers=headers,server=req.server,wfile=io.BytesIO(),
+            send_response=status.append,send_header=lambda key,value:response.update({key.lower():value}),end_headers=lambda:None)
+        orig=g['member80']
+        try:
+            g['member80']=lambda h:user
+            g['shopEndpoint80'](request)
+        finally:g['member80']=orig
+        return status[0],response,request.wfile.getvalue().decode()
     first,second=buy('pessoaum'),buy('pessoadois')
     assert not jobs
     for (user,rows),other in ((first,second[0]),(second,first[0])):
@@ -99,6 +121,10 @@ def exercise(g):
             deny(step,'approve',v2,confirmed=True)
             final=closed['site137']['pages']['inicio']
             assert ans[1] in visit(user,final)
+            status,headers,body=serve(user,final)
+            assert status==200 and ans[1] in body and 'no-store' in headers['cache-control'] and '<style nonce="' in body
+            assert serve(other,final)[0] in (403,404)
+            assert serve(None,final)[0] in (401,403)
             with anchor:anchor.execute("update sales80 set state='review' where k=?",(user['k'],))
             deny(visit,user,final)
             with anchor:anchor.execute("update sales80 set state='paid' where k=?",(user['k'],))
