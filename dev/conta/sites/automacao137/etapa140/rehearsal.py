@@ -75,7 +75,7 @@ def isolated140(g,flow,verify,channel,allowed_peer):
         else:raise TimeoutError('Não foi possível confirmar as três páginas')
         assert len(channel.evidence)==3 and channel.signer is None
         assert anchor.execute('select count(*) from entregas137').fetchone()[0]==1
-        print('QA140 1 aceite, 1 entrega, 3 páginas idênticas. Fim UTC',current['consent']+86400,flush=True)
+        print('QA140 1 aceite, 1 entrega, 3 páginas idênticas. Fim UTC',current['consent']+channel.ttl,flush=True)
         for path,h in channel.evidence.items():print('QA140',path,h,flush=True)
     script=verify.split('    first,second=buy(')[0]
     if 'def buy(login)' not in script:raise ValueError()

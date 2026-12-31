@@ -7,6 +7,7 @@ def require140(ok):
     if not ok:raise RuntimeError('Etapa não confirmada')
 
 class Pilot140:
+    ttl=86400
     def __init__(self,host,signer):
         require140(re.fullmatch(r'imagine-sites-piloto-[a-z0-9]{6,12}\.[a-z0-9-]{1,63}\.workers\.dev',host))
         self.host=host
@@ -39,7 +40,7 @@ class Pilot140:
             all('Demonstração fictícia' in s and 'Ateliê Ipê' in s and 'mailto:' not in s for s in pages.values()))
         verify()
         self.ready()
-        payload=json.dumps(dict(host=self.host,version=t['ver'],approvedAt=t['consent'],end=t['consent']+86400,
+        payload=json.dumps(dict(host=self.host,version=t['ver'],approvedAt=t['consent'],end=t['consent']+self.ttl,
             stamp=stamp,pages=pages,pilot='imagine-140'),ensure_ascii=False,sort_keys=True,separators=(',',':'))
         verify()
         if self.posted is None:
