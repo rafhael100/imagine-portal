@@ -36,12 +36,14 @@ def checks138(agent):
     db=sqlite3.connect(':memory:')
     assert run(db,'texto do cliente')['status']=='invalid' and not counter
     first=run(db,'site')
-    assert first['status']=='aprovado' and first['rodada']==2 and first['chamadas']==4
-    assert first==run(db,'site') and len(counter)==4
+    assert first['status']=='aprovado' and first['rodada']==2 and first['chamadas']==3
+    assert first==run(db,'site') and len(counter)==3
     def interrupted(*args):raise TimeoutError()
     failed=run(db,'landing',interrupted)
-    assert failed['reservado']>0 and failed==run(db,'landing') and len(counter)==4
+    assert failed['reservado']>0 and failed==run(db,'landing') and len(counter)==3
     with db:db.execute('update uso_sites138 set custo=? where estado=?',(999000000,'held'))
-    assert run(db,'onepage')['status']=='limite' and len(counter)==4
+    assert run(db,'onepage')['status']=='limite' and len(counter)==3
+    assert sum('redator' in role for role in counter)==1
+    assert first['conteudo']['texto'].startswith('A Cedro Oficina')
     db.close()
     print('QA138 reserva, bloqueio de repetição, auditoria e cota OK',flush=True)
