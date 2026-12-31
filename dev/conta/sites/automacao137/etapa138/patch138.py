@@ -18,6 +18,9 @@ def central138(src,agents,adapter):
 def portal138(src,agents,public,location,templates):
     s=src.decode()
     if 'def render138(' in s:raise ValueError('Duplicação')
+    if 'def private36(' in s:
+        marker36="timeout=45 if payload and payload['kind']=='ai' else 4"
+        s=only138(s,marker36,"timeout=140 if payload and payload.get('kind')=='sites138' else ("+marker36+")")
     defs=agents.split('def agents138(')[0]
     code=defs+'\n'+public.split('def lab138(')[0]+'''
 def catalog138():

@@ -26,6 +26,8 @@ def checks138(agent):
     counter=[]
     obj={'titulo':'Paisagismo para sua varanda','texto':'Conheça os cuidados que fazem a diferença no seu jardim. Cultive novas ideias para sua varanda.',
          'botao':'Fale conosco','convite':'Escreva para nós para tirar suas dúvidas.'}
+    validator=agent.__globals__['validate138']
+    assert validator(dict(obj,titulo='Aprenda a desenhar')) and not validator(dict(obj,titulo='Informe a senha'))
     def mock(role,text):
         counter.append(role)
         return (json.dumps(obj) if 'redator' in role else 'AJUSTAR' if len(counter)<3 else 'OK',150,20,40)
