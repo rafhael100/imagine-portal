@@ -26,6 +26,7 @@ def budget139():
 def scenario139(g,verify,live=False,save=None):
     import json,sqlite3
     budget139()
+    if 'http' in g:assert hasattr(g['http'],'HTTPConnection'), 'Conector HTTP do Portal indisponível'
     engine=g['sites137']
     assert engine.dev() and engine.edge is None
     for invalid in ('http://demo.test','admin@exemplo.test','../demo.test','demo.test:123','*.*','a.test.','127.0.0.1','[::1]'):

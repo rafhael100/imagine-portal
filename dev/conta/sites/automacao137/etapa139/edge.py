@@ -1,5 +1,5 @@
 """Adaptador sem credenciais ou ativação no Dev. Não grava registros DNS."""
-import http.client, json as edgeJson139, re as edgeRe139, ssl
+import http.client as edgeHttp139, json as edgeJson139, re as edgeRe139, ssl as edgeSsl139
 from urllib.parse import urlencode as queryEdge139
 
 class Edge139:
@@ -10,7 +10,7 @@ class Edge139:
         self.api='/client/v4/zones/'+zone+'/custom_hostnames'
         self.target,self.control,self.auth,self.key=target,control,api_token,deploy_token
     def request(self,host,path,payload=None,token=None):
-        c=http.client.HTTPSConnection(host,timeout=8)
+        c=edgeHttp139.HTTPSConnection(host,timeout=8)
         try:
             headers={'Accept':'application/dns-json' if host=='cloudflare-dns.com' else 'application/json'}
             if token:headers['Authorization']='Bearer '+token
@@ -47,11 +47,11 @@ class Edge139:
         return item.get('status')=='active' and item.get('ssl',{}).get('status')=='active'
     def read(self,host,path):
         # O destino de rede é sempre o alvo configurado pela plataforma. Certificado e Host usam o domínio aprovado.
-        c=http.client.HTTPSConnection(self.target,timeout=8,context=ssl.create_default_context())
+        c=edgeHttp139.HTTPSConnection(self.target,timeout=8,context=edgeSsl139.create_default_context())
         import socket
         try:
             with socket.create_connection((self.target,443),timeout=8) as sock:
-                c.sock=ssl.create_default_context().wrap_socket(sock,server_hostname=host)
+                c.sock=edgeSsl139.create_default_context().wrap_socket(sock,server_hostname=host)
                 c.request('GET',path,headers={'Host':host,'Accept-Encoding':'identity','Cache-Control':'no-cache'})
                 response=c.getresponse()
                 if response.status!=200 or response.getheader('Set-Cookie'):return None
